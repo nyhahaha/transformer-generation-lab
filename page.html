@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="用真实 GPT-2 Small 预训练权重，逐步查看“你叫什么名字”如何经过 Transformer 解码器。">
+  <meta name="description" content="用真实的 Qwen2.5 指令模型，逐步查看“你叫什么名字”如何经过 Transformer 解码器并生成回答。">
   <meta name="theme-color" content="#ffffff">
-  <title>Transformer 生成实验室</title>
+  <title>Transformer 生成实验室 · Qwen2.5</title>
   <style>/* INLINE_STYLE */</style>
 </head>
 <body>
@@ -19,19 +19,19 @@
   <main id="top">
     <section class="shell flow-section" id="flow" aria-labelledby="title">
       <div class="flow-heading">
-        <div><h1 id="title">GPT‑2 推理图</h1><p>沿着 token 的路径查看嵌入、注意力和输出概率。</p></div>
+        <div><h1 id="title">Qwen2.5 推理图</h1><p>沿着 token 的路径查看嵌入、注意力、SwiGLU 前馈和输出概率。</p></div>
         <div class="flow-toolbar">
-          <div class="flow-input"><span>固定输入</span><strong>你叫什么名字</strong></div>
+          <div class="flow-input"><span>用户输入</span><strong>你叫什么名字</strong></div>
           <div class="flow-temperature"><div><label for="temperature">温度 T</label><output id="temperature-value" for="temperature">1.0</output></div><input id="temperature" type="range" min="0.2" max="2" step="0.1" value="1"></div>
           <label class="flow-sampling">采样策略<select id="method"><option value="greedy">贪心</option><option value="top-k">Top-k</option><option value="top-p">Top-p</option></select></label>
           <button type="button" id="generate" class="button primary">生成 1 个 token</button>
         </div>
       </div>
       <div class="model-bar" aria-label="模型加载">
-        <div class="model-information"><strong id="model-title">GPT‑2 Small</strong><p id="model-message" aria-live="polite">首次下载约 128 MB 并保存到本机，后续打开自动恢复。模型在浏览器本地推理。</p>
+        <div class="model-information"><strong id="model-title">Qwen2.5-0.5B-Instruct</strong><p id="model-message" aria-live="polite">首次加载会读取约 496 MB 权重。推理在当前浏览器中运行。</p>
           <progress id="model-progress" hidden max="1" value="0" aria-label="模型加载进度"></progress>
         </div>
-        <button type="button" class="button quiet" id="load-model">加载 GPT‑2</button>
+        <button type="button" class="button quiet" id="load-model">加载 Qwen2.5</button>
       </div>
       <div class="flow-frame">
         <div class="flow-controls">
@@ -43,8 +43,8 @@
             <canvas id="flow-art" aria-hidden="true"></canvas>
             <div class="flow-column"><button class="flow-title" type="button" data-flow-stage="1">输入嵌入</button><div id="flow-tokens" class="flow-lanes"></div></div>
             <div class="flow-column"><button class="flow-title" type="button" data-flow-stage="3">Q / K / V 投影</button><div id="flow-projections" class="flow-lanes" aria-hidden="true"></div></div>
-            <div class="flow-column flow-attention"><button class="flow-title" type="button" data-flow-stage="5">多头自注意力</button><div class="flow-matrix-panel"><div class="flow-key-label">K · 键位置</div><div id="flow-grid"></div><div class="flow-query-label">Q · 查询位置</div></div></div>
-            <div class="flow-column"><button class="flow-title" type="button" data-flow-stage="8">前馈网络</button><div id="flow-mlp" class="flow-lanes" aria-hidden="true"></div></div>
+            <div class="flow-column flow-attention"><button class="flow-title" type="button" data-flow-stage="5">多头注意力（GQA）</button><div class="flow-matrix-panel"><div class="flow-key-label">K · 键位置</div><div id="flow-grid"></div><div class="flow-query-label">Q · 查询位置</div></div></div>
+            <div class="flow-column"><button class="flow-title" type="button" data-flow-stage="8">SwiGLU 前馈</button><div id="flow-mlp" class="flow-lanes" aria-hidden="true"></div></div>
             <div class="flow-column"><button class="flow-title" type="button" data-flow-stage="10">输出概率</button><div id="flow-output"></div></div>
           </div>
         </div>
@@ -54,7 +54,7 @@
 
     <section class="shell lab" id="lab" aria-labelledby="lab-title">
       <header class="lab-heading">
-        <div><h2 id="lab-title">逐步查看计算</h2><p><span id="prompt-count">字节级 BPE</span> · 选择一个步骤查看中间值。</p></div>
+        <div><h2 id="lab-title">逐步查看计算</h2><p><span id="prompt-count">Qwen BPE</span> · 选择一个步骤查看中间值。</p></div>
         <button type="button" id="reset" class="button quiet">重置实验</button>
       </header>
       <div class="workbench">
@@ -64,6 +64,7 @@
         </aside>
         <article class="stage-card" aria-labelledby="stage-title">
           <div class="stage-intro" id="stage-intro"></div>
+          <div id="stage-input-context"></div>
           <div id="stage-tools"></div>
           <div class="stage-content" id="stage-content"></div>
           <div class="stage-footer"><button type="button" class="button quiet" id="previous"><span aria-hidden="true">←</span> 上一步</button><button type="button" class="button primary" id="next">下一步 <span aria-hidden="true">→</span></button></div>
@@ -91,7 +92,7 @@
     </section>
   </main>
   <footer id="references">
-    <div class="shell footer-inner"><div><strong>关于本实验</strong><p>数值来自浏览器实际运行的 GPT‑2 Small（12 层、每层 12 头、768 维）。模型取自 OpenAI 公开的预训练权重，线性层与词嵌入按行做 INT8 量化；位置嵌入、归一化与偏差保留 FP32。GPT‑2 按原始文本续写，输出可能夹杂英文或只生成部分 UTF‑8 字节。</p></div><div class="sources"><a href="https://arxiv.org/abs/2408.04619" target="_blank" rel="noopener">Transformer Explainer 论文 ↗</a><a href="https://huggingface.co/openai-community/gpt2" target="_blank" rel="noopener">GPT‑2 权重与分词器 ↗</a><a href="https://github.com/openai/gpt-2/blob/master/src/model.py" target="_blank" rel="noopener">GPT‑2 模型实现 ↗</a></div></div>
+    <div class="shell footer-inner"><div><strong>关于本实验</strong><p>数值来自浏览器实际运行的 Qwen2.5-0.5B-Instruct（24 层、14 个查询头、2 个 KV 头、896 维）。模型取自阿里云开源的预训练权重，线性层与词嵌入按行做 INT8 量化；归一化与偏差保留 FP32。输入固定为「你叫什么名字」，套用聊天模板后逐 token 生成回答。</p></div><div class="sources"><a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct" target="_blank" rel="noopener">Qwen2.5 权重与分词器 ↗</a><a href="https://arxiv.org/abs/2408.04619" target="_blank" rel="noopener">Transformer Explainer 论文 ↗</a></div></div>
   </footer>
   <script type="module" src="./app.js"></script>
 </body>

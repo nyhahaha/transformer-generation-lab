@@ -1,3 +1,5 @@
-/gpt2/q8-v1/
+/qwen2.5/q8-v1/
 /_site/
 __pycache__/
+/qwen-server.log
+/qwen-server-url.txt

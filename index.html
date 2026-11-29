@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="用真实 GPT-2 Small 预训练权重，逐步查看“你叫什么名字”如何经过 Transformer 解码器。">
+  <meta name="description" content="用真实的 Qwen2.5 指令模型，逐步查看“你叫什么名字”如何经过 Transformer 解码器并生成回答。">
   <meta name="theme-color" content="#ffffff">
-  <title>Transformer 生成实验室</title>
+  <title>Transformer 生成实验室 · Qwen2.5</title>
   <style>:root{color-scheme:light;--ink:#182a30;--muted:#52666b;--line:#dae3df;--paper:#f2f5f2;--white:#fff;--green:#0e6655;--accent:#90e8c5;--mono:'IBM Plex Mono',Consolas,monospace;--sans:Inter,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif}
 *,*::before,*::after{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 var(--sans)} a{color:inherit;text-decoration:none} button,input,select{font:inherit} button{cursor:pointer} button:disabled{cursor:default} button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #126e5c;outline-offset:3px} .skip{position:fixed;left:1rem;top:-5rem;background:white;padding:.7rem;z-index:10}.skip:focus{top:1rem}.shell{width:min(1432px,calc(100% - 96px));margin-inline:auto}
 .top{background:#fcfdfb;border-bottom:1px solid #d6e1db}.top-inner{height:66px;display:flex;align-items:center;justify-content:space-between}.brand,.top nav{display:flex;align-items:center;gap:12px}.brand{font-size:18px;letter-spacing:-.025em;font-weight:800}.brand-sub{font-size:13px;font-weight:650;letter-spacing:.02em;padding-left:12px;border-left:1px solid #cfdbd4}.top nav{gap:22px;color:#4a6060;font-size:13px;font-weight:650}.top nav a{padding:7px 12px;border-radius:7px}.top nav a:hover,.nav-active{background:#edf4ee;color:#175e50}
@@ -153,6 +153,136 @@ footer { background: #eff0f8; border-color: var(--line); }
   .flow-controls { flex-wrap: wrap; }
   .flow-board { margin-inline: 8px; }
 }
+
+/* ---- 前三步小步骤 ---- */
+#stage-content { container-type: inline-size; }
+.stage-input { margin: 0 19px 14px; padding: 10px; background: #f6f3fc; border: 1px solid var(--line); border-radius: 8px; color: #484368; font-size: 14px; }
+.stage-input p { margin: 0 0 8px; }
+.stage-input .token-strip { gap: 6px; }
+.stage-input .token-box small { white-space: normal; }
+.context-details { margin-top: 14px; }
+.substep-stepper { display: flex; flex-wrap: wrap; gap: 7px; margin: 2px 0 14px; }
+.substep-stepper button { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; min-height: 35px; border: 1px solid #dcd9ef; border-radius: 20px; background: #fff; color: #4c456f; font-size: 13px; font-weight: 650; }
+.substep-stepper button span { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: #e9e4f9; color: var(--violet-dark); font: 700 11px var(--mono); }
+.substep-stepper button[aria-current=step] { border-color: var(--violet); background: var(--violet); color: #fff; }
+.substep-stepper button[aria-current=step] span { background: #fff; }
+.substep-stepper button:disabled { opacity: .56; }
+.substep-stepper button:hover:not(:disabled):not([aria-current]) { background: var(--violet-soft); }
+.substep-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(158px, .48fr); gap: 12px; align-items: start; }
+.substep-anim, .substep-explain { min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 13px; }
+.substep-anim { background: #fbfaff; }
+.substep-explain { background: #f3effc; color: #403759; font-size: 14px; line-height: 1.6; }
+.substep-explain:empty { display: none; }
+.substep-explain p { margin: 0 0 9px; }
+.substep-explain p:last-child { margin-bottom: 0; }
+.substep-explain code, .substep-explain .formula { overflow-wrap: anywhere; }
+.subscene { display: grid; gap: 12px; }
+.scene-caption { color: var(--violet-dark); font-size: 13px; font-weight: 700; }
+.scene-hint { font-size: 12px; color: var(--muted); margin: 0; }
+.lesson-text-row, .lesson-token-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.char-chip { display: grid; place-items: center; min-width: 35px; min-height: 42px; padding: 2px 7px; font-size: 23px; color: var(--ink); background: #fff; border: 1px solid #dcd9ef; border-radius: 8px; }
+.char-chip.focus { background: var(--violet-soft); border-color: #b6a5ec; color: var(--violet-dark); }
+.lesson-byte-row, .lesson-bpe-row, .lesson-id-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.lesson-byte-group, .lesson-bpe-token { display: grid; justify-items: start; gap: 3px; border: 1px solid #e4dff3; border-radius: 7px; padding: 5px; background: #fff; }
+.lesson-byte-group b, .lesson-bpe-token b { font-size: 13px; color: var(--ink); }
+.lesson-byte-group span, .lesson-bpe-token div { display: flex; gap: 2px; }
+.byte { display: inline-grid; place-items: center; padding: 3px; border-radius: 4px; background: #efedf7; color: #35315c; font: 700 11px var(--mono); }
+.byte-group-1 { background: #e8ddff; color: #4c2598; }
+.byte-group-2 { background: #d9edf7; color: #244f6c; }
+.byte-group-3 { background: #dbf0e8; color: #245b4c; }
+.byte-group-4 { background: #f9e6d7; color: #744a2d; }
+.byte-highlight { animation: lesson-byte-highlight .42s ease-out var(--delay, 0ms) both; }
+.lesson-merge-demo { display: grid; gap: 7px; justify-items: start; }
+.lesson-link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; background: #fff; border: 1px solid #e4dff3; border-radius: 7px; color: #444064; }
+.lesson-link-row > code { font: 650 11px var(--mono); }
+.lesson-merge-input { background: #f3edff; border-radius: 4px; padding: 4px 5px; }
+.lesson-merge-output { background: #e8ddff; color: #4c2598; border-radius: 4px; padding: 4px 5px; }
+.lesson-arrow { color: #633ab6; font-weight: 700; }
+.lesson-id-row .lesson-link-row { flex: 1 1 140px; }
+.lesson-id-row .lesson-link-row > code:not(.id-chip) { flex: 1; }
+.lesson-id-row strong { font-size: 13px; }
+.lesson-link-row .id-chip { padding: 4px 6px; border-radius: 4px; background: var(--violet); color: #fff; font-size: 12px; }
+.table-chip { color: var(--violet-dark); font-size: 12px; font-weight: 700; }
+.lesson-position .table-chip { color: #245b4c; }
+.id-summary { display: grid; gap: 6px; background: #f0ebfc; border: 1px solid #e2d8f4; border-radius: 8px; padding: 9px; }
+.id-summary span { font-size: 12px; color: var(--violet-dark); font-weight: 700; }
+.id-summary code { font: 650 12px/1.6 var(--mono); color: #3c4163; overflow-wrap: anywhere; }
+.lesson-details { color: #484368; font-size: 13px; line-height: 1.6; }
+.lesson-details summary { cursor: pointer; font-weight: 650; }
+.lesson-details p { margin: 7px 0; overflow-wrap: anywhere; }
+.lesson-details pre { margin: 7px 0 0; padding: 8px; background: #f3effc; border-radius: 5px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.6 var(--mono); }
+.lesson-details mark { background: #ddcef7; color: #3e216b; }
+.lesson-token-list .token-box { display: grid; gap: 3px; min-width: 58px; padding: 6px 8px; }
+.lesson-token-list .token-box small { font-size: 11px; white-space: normal; }
+.lesson-pending { margin: 0; color: var(--muted); font-size: 13px; }
+.lesson-pending p { margin: 0 0 7px; }
+.vec-preview { display: grid; gap: 6px; }
+.vec-cells { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.vcell { display: grid; justify-items: center; gap: 3px; min-width: 59px; padding: 5px; background: #fff; border: 1px solid #dcd9ef; border-radius: 6px; }
+.vcell i { font-size: 11px; color: #555474; font-style: normal; }
+.vcell b, .vec-more { font: 650 11px var(--mono); color: #35315c; }
+.number-line { display: grid; gap: 5px; padding: 8px 11px; background: #fff; border: 1px solid #e2e0f2; border-radius: 8px; }
+.nl-plot { position: relative; height: 66px; }
+.nl-axis { position: absolute; inset: 50% 0 auto; height: 1px; background: #dfdcf0; }
+.nl-zero { position: absolute; top: 4px; bottom: 4px; left: 50%; width: 1px; background: #8f75c8; }
+.nl-dot { position: absolute; left: var(--end); width: 8px; height: 8px; border-radius: 50%; background: #7555bf; border: 1px solid #fff; translate: -50% -50%; animation: lesson-reveal .36s var(--delay, 0ms) both; }
+.nl-dot.representative { background: #b34b66; }
+.nl-dot.scaling { animation: lesson-scale .78s cubic-bezier(.25,.1,.3,1) var(--delay, 0ms) both; }
+.nl-distance { position: absolute; height: 1px; background: #e3aabe; }
+.nl-scale { display: flex; justify-content: space-between; font: 650 11px var(--mono); color: #555474; }
+.lesson-metrics { display: flex; flex-wrap: wrap; gap: 6px; }
+.lesson-metrics span { padding: 5px 7px; border-radius: 5px; background: #eee8fc; color: #493d68; font-size: 12px; }
+.lesson-metrics b { font: 700 11px var(--mono); }
+.lesson-values { width: 100%; table-layout: fixed; border-collapse: collapse; border-radius: 6px; background: #fff; color: #464066; font-variant-numeric: tabular-nums; font-size: 12px; }
+.lesson-values th, .lesson-values td { padding: 5px 2px; text-align: center; border-bottom: 1px solid #ebe7f4; overflow-wrap: anywhere; }
+.lesson-values td { font-family: var(--mono); }
+.lesson-values th:first-child { width: 15%; }
+.lesson-values tr > :last-child { color: #245b4c; }
+.substep-anim .reveal { animation: lesson-reveal .35s ease-out var(--delay, 0ms) both; }
+@keyframes lesson-reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes lesson-byte-highlight { from { background: #efedf7; } }
+@keyframes lesson-scale { from { left: var(--start); } to { left: var(--end); } }
+.calc-tracking { margin: 0 0 12px; color: #66528b; font-size: 12px; padding: 8px 10px; background: #f3effc; border-radius: 6px; }
+.calc-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.calc-arrow { color: #8466dc; font-weight: 800; animation: calc-connect .45s ease-out both; }
+.calc-box { min-width: 0; padding: 10px; background: white; border: 1px solid #ddd5ed; border-radius: 8px; overflow-wrap: anywhere; }
+.calc-box > small,.calc-table > small { display: block; margin-bottom: 7px; color: #685789; font-size: 12px; font-weight: 650; }
+.calc-box > div { color: #403759; font-size: 13px; line-height: 1.7; }
+.calc-components { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.calc-components > span { display: grid; padding: 5px 6px; background: #f4f0fc; border-radius: 5px; }
+.calc-components small { font-size: 10px; color: #817195; }
+.calc-components b { font: 600 11px var(--mono); }
+.calc-components i { color: #817195; }
+.calc-branches { display: grid; gap: 8px; padding-left: 13px; border-left: 2px solid #b5a0de; }
+.calc-branches > :nth-child(1) { border-left: 3px solid #5279ef; }
+.calc-branches > :nth-child(2) { border-left: 3px solid #df7782; }
+.calc-branches > :nth-child(3) { border-left: 3px solid #43a886; }
+.calc-heads { display: grid; grid-template-columns: repeat(auto-fit,minmax(68px,1fr)); gap: 5px; }
+.calc-heads > span { display: grid; padding: 7px 5px; border: 1px solid #ded6ed; border-radius: 5px; background: #fff; font-size: 12px; color: #685789; animation: lesson-reveal .4s var(--delay,0ms) both; }
+.calc-heads small { font-size: 10px; margin-top: 3px; }
+.calc-heads .active,.calc-box.active { background: #ede6fc; border-color: #9877cf; }
+.calc-score-lanes { display: grid; gap: 7px; }
+.calc-score-lane { display: flex; align-items: center; gap: 4px; animation: calc-connect .5s both; }
+.calc-score-lane .calc-box { flex: 1; padding: 6px; }
+.calc-score-lane .calc-box small { font-size: 10px; }
+.calc-score-lane .calc-box > div { font: 11px var(--mono); }
+.calc-score-lane.future .calc-box:last-child { background: repeating-linear-gradient(135deg,#eeeaf2,#eeeaf2 5px,#e3dce9 5px,#e3dce9 7px); border-color: #b1a4bf; }
+.calc-residual { border: 2px solid #c9b5e8; padding: 8px; border-radius: 10px; }
+.calc-bypass { border-top: 2px dashed #a380cf; border-right: 2px dashed #a380cf; padding: 7px; margin-bottom: 8px; border-radius: 0 12px 0 0; color: #78549c; font-size: 12px; }
+.calc-handoff { border-left: 3px solid #43a886; padding: 10px; background: #edf6f1; color: #315d4b; font-size: 13px; line-height: 1.7; }
+.calc-weight-strip,.calc-prob-bars { display: grid; gap: 5px; }
+.calc-weight-strip > div,.calc-prob-bars > div { position: relative; isolation: isolate; display: flex; justify-content: space-between; gap: 6px; padding: 9px 7px; border: 1px solid #ded6ed; border-radius: 5px; overflow: hidden; background: white; font-size: 11px; color: #554267; }
+.calc-weight-strip i,.calc-prob-bars i { position: absolute; inset: 0 auto 0 0; width: var(--weight); background: #dfd3f3; z-index: -1; transform-origin: left; animation: calc-grow .6s both; }
+.calc-prob-bars .excluded { opacity: .5; border-style: dashed; }
+.calc-prob-bars .picked,.calc-box.picked { border: 2px solid #3e9976; background: #e9f6ef; }
+.calc-table { min-width: 0; }
+.calc-table .lesson-values { margin-top: 6px; }
+.calc-table .lesson-values th:first-child { width: auto; }
+.calculation-details { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+@keyframes calc-connect { from { opacity: 0; translate: -6px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes calc-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@container (max-width: 485px) { .substep-body { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .substep-anim *, .substep-anim *::before, .substep-anim *::after { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -166,19 +296,19 @@ footer { background: #eff0f8; border-color: var(--line); }
   <main id="top">
     <section class="shell flow-section" id="flow" aria-labelledby="title">
       <div class="flow-heading">
-        <div><h1 id="title">GPT‑2 推理图</h1><p>沿着 token 的路径查看嵌入、注意力和输出概率。</p></div>
+        <div><h1 id="title">Qwen2.5 推理图</h1><p>沿着 token 的路径查看嵌入、注意力、SwiGLU 前馈和输出概率。</p></div>
         <div class="flow-toolbar">
-          <div class="flow-input"><span>固定输入</span><strong>你叫什么名字</strong></div>
+          <div class="flow-input"><span>用户输入</span><strong>你叫什么名字</strong></div>
           <div class="flow-temperature"><div><label for="temperature">温度 T</label><output id="temperature-value" for="temperature">1.0</output></div><input id="temperature" type="range" min="0.2" max="2" step="0.1" value="1"></div>
           <label class="flow-sampling">采样策略<select id="method"><option value="greedy">贪心</option><option value="top-k">Top-k</option><option value="top-p">Top-p</option></select></label>
           <button type="button" id="generate" class="button primary">生成 1 个 token</button>
         </div>
       </div>
       <div class="model-bar" aria-label="模型加载">
-        <div class="model-information"><strong id="model-title">GPT‑2 Small</strong><p id="model-message" aria-live="polite">首次下载约 128 MB 并保存到本机，后续打开自动恢复。模型在浏览器本地推理。</p>
+        <div class="model-information"><strong id="model-title">Qwen2.5-0.5B-Instruct</strong><p id="model-message" aria-live="polite">首次加载会读取约 496 MB 权重。推理在当前浏览器中运行。</p>
           <progress id="model-progress" hidden max="1" value="0" aria-label="模型加载进度"></progress>
         </div>
-        <button type="button" class="button quiet" id="load-model">加载 GPT‑2</button>
+        <button type="button" class="button quiet" id="load-model">加载 Qwen2.5</button>
       </div>
       <div class="flow-frame">
         <div class="flow-controls">
@@ -190,8 +320,8 @@ footer { background: #eff0f8; border-color: var(--line); }
             <canvas id="flow-art" aria-hidden="true"></canvas>
             <div class="flow-column"><button class="flow-title" type="button" data-flow-stage="1">输入嵌入</button><div id="flow-tokens" class="flow-lanes"></div></div>
             <div class="flow-column"><button class="flow-title" type="button" data-flow-stage="3">Q / K / V 投影</button><div id="flow-projections" class="flow-lanes" aria-hidden="true"></div></div>
-            <div class="flow-column flow-attention"><button class="flow-title" type="button" data-flow-stage="5">多头自注意力</button><div class="flow-matrix-panel"><div class="flow-key-label">K · 键位置</div><div id="flow-grid"></div><div class="flow-query-label">Q · 查询位置</div></div></div>
-            <div class="flow-column"><button class="flow-title" type="button" data-flow-stage="8">前馈网络</button><div id="flow-mlp" class="flow-lanes" aria-hidden="true"></div></div>
+            <div class="flow-column flow-attention"><button class="flow-title" type="button" data-flow-stage="5">多头注意力（GQA）</button><div class="flow-matrix-panel"><div class="flow-key-label">K · 键位置</div><div id="flow-grid"></div><div class="flow-query-label">Q · 查询位置</div></div></div>
+            <div class="flow-column"><button class="flow-title" type="button" data-flow-stage="8">SwiGLU 前馈</button><div id="flow-mlp" class="flow-lanes" aria-hidden="true"></div></div>
             <div class="flow-column"><button class="flow-title" type="button" data-flow-stage="10">输出概率</button><div id="flow-output"></div></div>
           </div>
         </div>
@@ -201,7 +331,7 @@ footer { background: #eff0f8; border-color: var(--line); }
 
     <section class="shell lab" id="lab" aria-labelledby="lab-title">
       <header class="lab-heading">
-        <div><h2 id="lab-title">逐步查看计算</h2><p><span id="prompt-count">字节级 BPE</span> · 选择一个步骤查看中间值。</p></div>
+        <div><h2 id="lab-title">逐步查看计算</h2><p><span id="prompt-count">Qwen BPE</span> · 选择一个步骤查看中间值。</p></div>
         <button type="button" id="reset" class="button quiet">重置实验</button>
       </header>
       <div class="workbench">
@@ -211,6 +341,7 @@ footer { background: #eff0f8; border-color: var(--line); }
         </aside>
         <article class="stage-card" aria-labelledby="stage-title">
           <div class="stage-intro" id="stage-intro"></div>
+          <div id="stage-input-context"></div>
           <div id="stage-tools"></div>
           <div class="stage-content" id="stage-content"></div>
           <div class="stage-footer"><button type="button" class="button quiet" id="previous"><span aria-hidden="true">←</span> 上一步</button><button type="button" class="button primary" id="next">下一步 <span aria-hidden="true">→</span></button></div>
@@ -238,7 +369,7 @@ footer { background: #eff0f8; border-color: var(--line); }
     </section>
   </main>
   <footer id="references">
-    <div class="shell footer-inner"><div><strong>关于本实验</strong><p>数值来自浏览器实际运行的 GPT‑2 Small（12 层、每层 12 头、768 维）。模型取自 OpenAI 公开的预训练权重，线性层与词嵌入按行做 INT8 量化；位置嵌入、归一化与偏差保留 FP32。GPT‑2 按原始文本续写，输出可能夹杂英文或只生成部分 UTF‑8 字节。</p></div><div class="sources"><a href="https://arxiv.org/abs/2408.04619" target="_blank" rel="noopener">Transformer Explainer 论文 ↗</a><a href="https://huggingface.co/openai-community/gpt2" target="_blank" rel="noopener">GPT‑2 权重与分词器 ↗</a><a href="https://github.com/openai/gpt-2/blob/master/src/model.py" target="_blank" rel="noopener">GPT‑2 模型实现 ↗</a></div></div>
+    <div class="shell footer-inner"><div><strong>关于本实验</strong><p>数值来自浏览器实际运行的 Qwen2.5-0.5B-Instruct（24 层、14 个查询头、2 个 KV 头、896 维）。模型取自阿里云开源的预训练权重，线性层与词嵌入按行做 INT8 量化；归一化与偏差保留 FP32。输入固定为「你叫什么名字」，套用聊天模板后逐 token 生成回答。</p></div><div class="sources"><a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct" target="_blank" rel="noopener">Qwen2.5 权重与分词器 ↗</a><a href="https://arxiv.org/abs/2408.04619" target="_blank" rel="noopener">Transformer Explainer 论文 ↗</a></div></div>
   </footer>
   <script type="module" src="./app.js"></script>
 </body>

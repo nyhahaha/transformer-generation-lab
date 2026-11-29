@@ -93,21 +93,21 @@ export function createFlow({ pickRow, selectLayer, selectHead, openStage, layers
   }
   new ResizeObserver(schedulePaint).observe(board);
 
-  return function render({ tokens, start, length, selected, layer, head, round, weights, candidates }) {
+  return function render({ tokens, length, selected, layer, head, round, weights, candidates }) {
     get('flow-layer').value = layer;
     get('flow-head').value = head;
-    get('flow-mode').textContent = weights ? `第 ${round} 轮 · 位置 ${start}–${start + tokens.length - 1} · 共 ${length} 个 token` : '结构预览';
+    get('flow-mode').textContent = weights ? `第 ${round} 轮 · 正文与回答 ${tokens.length} 个 token` : '正文结构预览';
     get('flow-insight').textContent = weights
-      ? '选择左侧 token 或矩阵中的圆点，查看对应查询位置。圆点颜色越深，注意力权重越高。'
-      : '加载 GPT‑2 后，圆点和概率条会显示本轮的实际计算结果。';
-    get('flow-tokens').innerHTML = tokens.map(({ name, id }, i) => `<button type="button" class="flow-token" data-flow-row="${start + i}" aria-pressed="${start + i === selected}" title="位置 ${start + i} · ID ${id}"${id === undefined ? ' disabled' : ''}><span>${name}</span><small>${start + i}</small></button>`).join('');
+      ? `选择正文或回答 token 查看对应计算。圆点保留完整上下文中的真实注意力权重；完整模型输入共 ${length} 个 token。`
+      : '加载 Qwen2.5 后，圆点和概率条会显示本轮的实际计算结果。';
+    get('flow-tokens').innerHTML = tokens.map(({ name, id, position }) => `<button type="button" class="flow-token" data-flow-row="${position}" aria-pressed="${position === selected}" title="位置 ${position} · ID ${id}"><span>${name}</span><small>${position}</small></button>`).join('');
     get('flow-projections').innerHTML = tokens.map(() => '<div class="flow-qkv"><span class="query">Q</span><span class="key">K</span><span class="value">V</span></div>').join('');
-    get('flow-mlp').innerHTML = tokens.map((_, i) => `<div class="flow-mlp-lane${start + i === selected ? ' selected' : ''}"><span></span><span></span><span></span></div>`).join('');
+    get('flow-mlp').innerHTML = tokens.map(({ position }) => `<div class="flow-mlp-lane${position === selected ? ' selected' : ''}"><span></span><span></span><span></span></div>`).join('');
     const grid = get('flow-grid');
     grid.style.setProperty('--cells', tokens.length);
     grid.innerHTML = tokens.map((_, row) => tokens.map((_, col) => {
-      const q = start + row;
-      const k = start + col;
+      const q = tokens[row].position;
+      const k = tokens[col].position;
       const weight = weights?.[q][k];
       const masked = col > row;
       const summary = `查询 ${q} · 键 ${k} · ${masked ? '因果遮罩' : weight === undefined ? '等待模型加载' : `权重 ${(weight * 100).toFixed(2)}%`}`;
