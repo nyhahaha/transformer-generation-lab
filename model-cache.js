@@ -1,3 +1,5 @@
+import { readResourceBytes, requestResource } from './model-request.js';
+
 const CACHE_NAME = 'transformer-qwen2-model-v1';
 
 export async function openModelCache() {
@@ -35,7 +37,7 @@ export async function forgetResponse(url) {
   }
 }
 
-export async function modelJSON(url, fetcher = fetch) {
+export async function modelJSON(url, fetcher = fetch, options = {}) {
   const saved = await cachedResponse(url);
   if (saved) {
     try {
@@ -44,11 +46,12 @@ export async function modelJSON(url, fetcher = fetch) {
       await forgetResponse(url);
     }
   }
-  const response = await fetcher(url, { cache: 'force-cache' });
-  if (!response.ok) throw new Error(`资源响应 HTTP ${response.status}（${url.pathname.split('/').at(-1)}）`);
-  const data = await response.clone().json();
-  await saveResponse(url, response);
-  return data;
+  return requestResource(url, fetcher, async (response, touch) => {
+    const bytes = await readResourceBytes(response, touch);
+    const data = JSON.parse(new TextDecoder().decode(bytes));
+    await saveResponse(url, new Response(bytes, { headers: { 'Content-Type': 'application/json' } }));
+    return data;
+  }, options);
 }
 
 export function shardCacheURL(base, shard) {

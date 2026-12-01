@@ -1,4 +1,5 @@
-import { cachedResponse, saveResponse, forgetResponse, modelJSON, shardCacheURL } from './model-cache.js';
+import { modelJSON } from './model-cache.js';
+import { downloadShard } from './model-download.js';
 
 export const WIDTH = 896;
 export const DEPTH = 24;
@@ -12,98 +13,7 @@ export const ROPE_THETA = 1000000;
 export const RMS_NORM_EPS = 1e-6;
 
 const MODEL_URL = new URL('./qwen2.5/q8-v1/', import.meta.url);
-const RANGE_BYTES = 4 * 1024 * 1024;
 const MAX_SEQ = 512;
-
-async function fetchChecked(fetcher, url, options) {
-  const response = await fetcher(url, { cache: 'force-cache', ...options });
-  if (!response.ok) throw new Error(`资源响应 HTTP ${response.status}（${url.pathname.split('/').at(-1)}）`);
-  return response;
-}
-
-async function readPartition(response, bytes, start, end, advance, file) {
-  let offset = start;
-  if (response.body) {
-    const reader = response.body.getReader();
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      if (offset + value.length > end) {
-        await reader.cancel();
-        throw new Error(`权重长度有误（${file}）`);
-      }
-      bytes.set(value, offset);
-      offset += value.length;
-      advance(value.length);
-    }
-  } else {
-    const part = new Uint8Array(await response.arrayBuffer());
-    if (part.length > end - start) throw new Error(`权重长度有误（${file}）`);
-    bytes.set(part, offset);
-    offset += part.length;
-    advance(part.length);
-  }
-  if (offset !== end) throw new Error(`权重下载不完整（${file}）`);
-}
-
-async function verified(bytes, shard) {
-  if (bytes.byteLength !== shard.bytes) return false;
-  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  const hex = Array.from(hash, value => value.toString(16).padStart(2, '0')).join('');
-  return hex === shard.sha256;
-}
-
-async function readShard(shard, fetcher, advance, restored) {
-  const url = new URL(shard.file, MODEL_URL);
-  const cacheURL = shardCacheURL(MODEL_URL, shard);
-  const saved = await cachedResponse(cacheURL);
-  if (saved) {
-    try {
-      const bytes = new Uint8Array(await saved.arrayBuffer());
-      if (await verified(bytes, shard)) {
-        restored(bytes.length);
-        return { bytes, saved: true };
-      }
-    } catch {
-      // A damaged cached response is replaced from the original source.
-    }
-    await forgetResponse(cacheURL);
-  }
-  const bytes = new Uint8Array(shard.bytes);
-  const range = (start, end) => fetchChecked(fetcher, url, {
-    cache: 'no-store',
-    headers: { Range: `bytes=${start}-${end - 1}` },
-  });
-  const readRange = (response, start, end) => {
-    if (response.status !== 206 || response.headers.get('content-range') !== `bytes ${start}-${end - 1}/${bytes.length}`) {
-      throw new Error(`权重分段有误（${shard.file}）`);
-    }
-    return readPartition(response, bytes, start, end, advance, shard.file);
-  };
-  const firstEnd = Math.min(RANGE_BYTES, bytes.length);
-  const first = await range(0, firstEnd);
-  if (first.status === 200) {
-    await readPartition(first, bytes, 0, bytes.length, advance, shard.file);
-  } else {
-    let next = firstEnd;
-    await Promise.all([
-      readRange(first, 0, firstEnd),
-      ...Array.from({ length: 3 }, async () => {
-        while (next < bytes.length) {
-          const start = next;
-          const end = Math.min(start + RANGE_BYTES, bytes.length);
-          next = end;
-          await readRange(await range(start, end), start, end);
-        }
-      }),
-    ]);
-  }
-  if (!await verified(bytes, shard)) throw new Error(`权重校验失败（${shard.file}）`);
-  const persisted = await saveResponse(cacheURL, new Response(bytes, {
-    headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(bytes.length) },
-  }));
-  return { bytes, saved: persisted };
-}
 
 function unpackShard(shard, bytes) {
   return Object.fromEntries(Object.entries(shard.tensors).map(([key, { kind, offset, shape, scaleOffset }]) => {
@@ -119,7 +29,10 @@ function unpackShard(shard, bytes) {
 }
 
 export async function loadQwen2(progress = () => {}, fetcher = fetch) {
-  const manifest = await modelJSON(new URL('weights.json', MODEL_URL), fetcher);
+  const controller = new AbortController();
+  const manifest = await modelJSON(new URL('weights.json', MODEL_URL), fetcher, {
+    onRetry: details => progress({ phase: 'retry', ...details, loaded: 0, total: 0 }),
+  });
   if (manifest.format !== 'qwen2-row-int8-v1' || manifest.width !== WIDTH || manifest.depth !== DEPTH
       || manifest.heads !== HEADS || manifest.vocab !== VOCAB_SIZE || manifest.shards.length !== DEPTH + 1) {
     throw new Error('Qwen2 权重配置不匹配');
@@ -141,14 +54,23 @@ export async function loadQwen2(progress = () => {}, fetcher = fetch) {
     }
   };
   progress({ phase: 'download', loaded: 0, total: manifest.totalBytes });
-  await Promise.all(Array.from({ length: 3 }, async () => {
-    while (nextShard < manifest.shards.length) {
-      const shard = manifest.shards[nextShard++];
-      const result = await readShard(shard, fetcher, advance, length => advance(length, true));
-      persisted = persisted && result.saved;
-      Object.assign(weights, unpackShard(shard, result.bytes));
-    }
-  }));
+  try {
+    // Each worker downloads one part at a time: at most two network requests.
+    await Promise.all(Array.from({ length: 2 }, async () => {
+      while (nextShard < manifest.shards.length && !controller.signal.aborted) {
+        const shard = manifest.shards[nextShard++];
+        const result = await downloadShard(shard, MODEL_URL, {
+          fetcher, advance, restored: length => advance(length, true), signal: controller.signal,
+          onRetry: details => progress({ phase: 'retry', ...details, loaded, total: manifest.totalBytes }),
+        });
+        persisted = persisted && result.saved;
+        Object.assign(weights, unpackShard(shard, result.bytes));
+      }
+    }));
+  } catch (error) {
+    controller.abort();
+    throw error;
+  }
   progress({ phase: 'ready', persisted, downloaded, restoredBytes });
   return new Qwen2(weights);
 }

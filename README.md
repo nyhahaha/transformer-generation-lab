@@ -6,6 +6,8 @@
 
 [打开在线实验](https://nyhahaha.github.io/transformer-generation-lab/)。合并到 `main` 后，GitHub Actions 自动下载并量化千问权重，再发布到 GitHub Pages。模型权重不提交到 Git 仓库。
 
+首次访问需下载约 496 MB 权重。下载按 1 MiB 分段进行，总并发限制为 2；网络中断或暂时的服务错误会自动重试，单个请求最多尝试 4 次。超时按连续 60 秒没有收到数据计算，持续传输的慢连接不会因下载总时长被中止。浏览器允许缓存时，每个完成的分段都会保存；重新加载或刷新页面后可以复用，完整权重仍按清单做 SHA-256 校验。失败提示包含具体文件、字节范围和原因。
+
 ## 本地运行
 
 从 GitHub 下载源码后，需先准备 `qwen2.5/q8-v1/` 下的模型权重；源码仓库不包含约 496 MB 的权重文件。安装 NumPy，从下文模型来源下载 `model.safetensors`，然后运行 `python pack_qwen.py /path/to/model.safetensors qwen2.5/q8-v1`。
@@ -18,7 +20,7 @@
 
 ## 验证
 
-`node build.mjs` 生成页面；`python -m unittest discover -s tests -p test_serve.py -v` 验证服务启动和地址切换。准备模型权重后，可运行 `node tests/computation-lessons.mjs`，验证真实权重下的子步骤数值与生成回放流程。
+`node build.mjs` 生成页面；`node --test tests/model-download.mjs` 验证下载中断重试、分段缓存恢复、缓存损坏、超时和并发上限，不需要下载真实模型；`python -m unittest discover -s tests -p test_serve.py -v` 验证服务启动和地址切换。准备模型权重后，可运行 `node tests/computation-lessons.mjs`，验证真实权重下的子步骤数值与生成回放流程。
 
 ## 权重来源
 

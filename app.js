@@ -592,6 +592,9 @@ function status(message, fraction = null) {
 function showProgress(progress) {
   if (progress.phase === 'ready') {
     modelPersisted = progress.persisted;
+  } else if (progress.phase === 'retry') {
+    status(`下载暂时中断，正在重试 ${progress.file}（第 ${progress.attempt} / ${progress.attempts} 次）：${progress.reason}`,
+      progress.total ? progress.loaded / progress.total : 0);
   } else if (progress.phase === 'download' || progress.phase === 'restore') {
     const megabytes = amount => (amount / 1e6).toFixed(1);
     const action = progress.phase === 'restore' ? '正在读取浏览器缓存' : localPreview ? '正在读取本地权重' : '正在下载并保存权重';
