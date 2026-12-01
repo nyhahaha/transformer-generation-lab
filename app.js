@@ -4,6 +4,7 @@ import { modelJSON } from './model-cache.js';
 import { createFlow } from './flow.js';
 import { LESSON_STEPS, prepareQuestion, renderLesson } from './lesson.js';
 import { COMPUTATION_STEPS, renderComputation } from './computation-lesson.js';
+import { renderStageGuide, renderStudyContext, attentionTrace, renderAttentionTrace } from './study-ui.js';
 
 const byId = id => document.getElementById(id);
 const localPreview = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
@@ -21,8 +22,9 @@ let workerRequest = 0;
 let workerPending;
 let norms;
 let busy = false;
+let loadingModel = false;
 const initialConfig = () => ({ temperature: 0.7, method: 'top-p', k: 20, p: 0.8, seed: 42 });
-const startState = () => ({ stage: 0, layer: 0, head: 0, row: questionLesson?.tokens[0].position ?? 0, lessonStep: 0, lessonToken: 0, round: 0, tabs: {}, pages: {}, history: [], ids: [...promptIds], config: initialConfig(), done: false, activations: [], logits: null });
+const startState = () => ({ stage: 0, layer: 0, head: 0, row: questionLesson?.tokens[0].position ?? 0, attentionKey: null, lessonStep: 0, lessonToken: 0, round: 0, tabs: {}, pages: {}, history: [], ids: [...promptIds], config: initialConfig(), done: false, activations: [], logits: null });
 let state = startState();
 
 const usesIntroLesson = () => state.stage < 2 || (state.stage === 2 && state.layer === 0 &&
@@ -64,6 +66,7 @@ function positionLabel(position) {
 }
 
 function selectPosition(position) {
+  if (state.row !== position) state.attentionKey = null;
   state.row = position;
   const index = questionLesson?.tokens.findIndex(token => token.position === position);
   if (index >= 0) state.lessonToken = index;
@@ -108,8 +111,9 @@ function renderNav() {
     else button.removeAttribute('aria-current');
   });
   byId('step-count').textContent = `${pad(state.stage + 1)} / ${stages.length}`;
-  byId('previous').disabled = state.stage === 0 && state.lessonStep === 0;
-  byId('next').disabled = busy || (state.stage === 11 && state.lessonStep === 4 &&
+  byId('previous').disabled = (busy && !loadingModel) || (state.stage === 0 && state.lessonStep === 0);
+  byId('next').disabled = (busy && !loadingModel) || (!selectedRound().logits && state.stage >= 2) ||
+    (!questionLesson && state.stage === 0 && state.lessonStep >= 1) || (state.stage === 11 && state.lessonStep === 4 &&
     (selectedRound().chosen === EOS || selectedRound().chosen === END_OF_TEXT || state.round + 1 >= MAX_NEW));
 }
 
@@ -306,6 +310,15 @@ function renderStage() {
   const withHead = state.stage >= 3 && state.stage <= 5;
   const [title, name, description] = stages[state.stage];
   byId('stage-intro').innerHTML = `<div class="stage-overline"><span>${pad(state.stage + 1)} / ${name}</span>${lesson ? '' : `<span class="tag">第 ${state.round + 1} 轮</span>`}</div><h3 id="stage-title">${title}</h3><p>${description}</p>`;
+  const position = state.stage >= 9 ? round.length - 1 : state.row;
+  byId('study-context').innerHTML = renderStudyContext({
+    round: state.round + 1, stage: state.stage, layer: state.layer, head: state.head,
+    position: questionLesson ? position : undefined, token: position === promptIds.length - 1 ? '回答起点' : label(state.ids[position]),
+    questionStart: questionLesson?.tokens[0].position,
+    ready: !!round.logits, replay: round.chosen !== undefined, predictionPosition: round.length - 1,
+  });
+  byId('stage-connection').innerHTML = renderStageGuide(state.stage);
+  byId('substep-progress').textContent = `${state.lessonStep ? '小步骤' : '输入'} ${state.lessonStep} / ${stepNames().length}`;
   const lessonFinished = state.lessonStep === stepNames().length;
   byId('next').textContent = !lessonFinished ? '下一步' : state.stage === 11 ? '开始下一轮' : state.stage === 8 && state.layer < LAYERS - 1 ? `进入第 ${state.layer + 2} 层` : `进入${stages[state.stage + 1][0]}`;
   const selector = (name, id, options, value, keys = options.map((_, i) => i)) => `<div class="tool-part"><label for="${id}">${name}</label><select id="${id}" class="tiny-button">${options.map((option, i) => `<option value="${keys[i]}"${keys[i] === value ? ' selected' : ''}>${option}</option>`).join('')}</select></div>`;
@@ -349,6 +362,12 @@ const updateDiagram = createFlow({
     renderStage();
     renderOverview();
   },
+  inspectAttention(row, key) {
+    selectPosition(row);
+    state.attentionKey = key;
+    renderStage();
+    renderOverview();
+  },
   selectLayer(layer) {
     setLayer(layer);
     renderStage();
@@ -387,7 +406,14 @@ function renderOverview() {
     if (!top.some(row => row.id === chosen)) top.push(ranked.find(row => row.id === chosen));
     candidates = top.map(row => ({ name: showToken(row.id) || '空格', prob: row.prob, picked: row.id === chosen, kept: row.keep }));
   }
-  updateDiagram({ tokens, length, selected: state.row, layer: state.layer, head: Math.min(state.head, HEADS - 1), round: state.round + 1, weights, candidates });
+  updateDiagram({ tokens, length, selected: state.row, selectedKey: state.attentionKey, stage: state.stage, layer: state.layer, head: Math.min(state.head, HEADS - 1), round: state.round + 1, weights, candidates });
+  const detail = state.attentionKey === null || !round.logits ? null : attentionTrace({
+    rows: state.activations, length, layer: state.layer, query: state.row, key: state.attentionKey, head: state.head,
+  });
+  byId('attention-inspector').hidden = !detail;
+  byId('attention-inspector').innerHTML = detail ? renderAttentionTrace(detail, {
+    queryToken: label(state.ids[state.row]), keyToken: label(state.ids[state.attentionKey]),
+  }) : '';
 }
 
 function go(stage, scroll = false) {
@@ -405,7 +431,7 @@ function setLayer(layer) {
 }
 
 async function showLessonStep(step) {
-  if (busy || step < 0 || step > stepNames().length || step > state.lessonStep + 1) return;
+  if ((busy && !loadingModel) || (!selectedRound().logits && state.stage >= 2) || step < 0 || step > stepNames().length || step > state.lessonStep + 1) return;
   if (state.stage === 11 && step >= 2 && selectedRound().chosen === undefined) {
     if (!state.logits) return;
     busy = true;
@@ -422,7 +448,8 @@ async function showLessonStep(step) {
 }
 
 function navigate(direction) {
-  if (busy) return;
+  if (busy && !loadingModel) return;
+  if (direction === 1 && byId('next').disabled) return;
   const step = state.lessonStep + direction;
   if (step >= 0 && step <= stepNames().length) {
     showLessonStep(step);
@@ -494,6 +521,17 @@ document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
   const data = button.dataset;
+  if (data.closeAttention !== undefined) {
+    const key = state.attentionKey;
+    state.attentionKey = null;
+    renderOverview();
+    byId('flow-grid').querySelector(`[data-flow-row="${state.row}"][data-flow-key="${key}"]`)?.focus({ preventScroll: true });
+  }
+  if (data.traceStage !== undefined) {
+    go(Number(data.traceStage));
+    byId('stage-title').setAttribute('tabindex', '-1');
+    byId('stage-title').focus();
+  }
   if (data.finalLayer !== undefined) { setLayer(LAYERS - 1); go(8); }
   if (data.stage !== undefined) {
     if (+data.stage === 2 && state.stage !== 2) state.layer = 0;
@@ -502,7 +540,7 @@ document.addEventListener('click', event => {
   if (data.lessonStep !== undefined) { showLessonStep(+data.lessonStep); restoreFocus(button); }
   if (data.lessonToken !== undefined) {
     state.lessonToken = +data.lessonToken;
-    state.row = questionLesson.tokens[state.lessonToken].position;
+    selectPosition(questionLesson.tokens[state.lessonToken].position);
     renderStage();
     renderOverview();
     restoreFocus(button);
@@ -647,6 +685,7 @@ async function prefill() {
 
 async function loadModel() {
   if (busy || norms) return;
+  loadingModel = true;
   busy = true;
   byId('load-model').disabled = true;
   status('正在读取 Qwen2.5 模型配置…', 0);
@@ -660,6 +699,7 @@ async function loadModel() {
   } catch (error) {
     modelError(error);
   } finally {
+    loadingModel = false;
     busy = false;
     byId('load-model').disabled = false;
     render();

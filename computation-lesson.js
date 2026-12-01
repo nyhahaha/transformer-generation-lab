@@ -1,5 +1,6 @@
 import { WIDTH, HEADS, KV_HEADS, HEAD_WIDTH, LAYERS, MAX_NEW, TOKEN_VOCAB, distribution, randomAt, choose } from './engine.js';
 import { EOS, END_OF_TEXT } from './qwen2-tokenizer.js';
+import { renderVectorComparison } from './study-ui.js';
 
 export const COMPUTATION_STEPS = {
   2: ['计算均方根', '统一缩放', '乘学习权重'],
@@ -45,7 +46,10 @@ function normScene(o, second = false) {
     note(`将缩放结果逐项乘以本层${second ? '第二' : '第一'}套学习权重 γ。`, second ? '这套参数独立于注意力前的 RMSNorm；输入已包含注意力带来的更新。' : '模型学到各分量应保留的尺度，结果送入 Q/K/V 投影。', 'y[d] = z[d] × γ[d]'),
   ];
   if (s === 1) content.push(pairs('放大前 4 项；均方使用全部 896 项', ['d', 'x[d]', 'x[d]²'], four(d => [d, n(input[d]), n(input[d] ** 2)])), line(box('全部平方取平均', n(norm.meanSquare)), box('开平方', n(norm.rms))));
-  if (s >= 2) content.push(pairs('同一个除数作用于每项', ['x[d]', '÷ √(m+ε)', 'z[d]'], four(d => [n(input[d]), n(norm.divisor), n(norm.normalized[d])])));
+  if (s >= 2) content.push(renderVectorComparison([
+    { label: '输入 x', values: input }, { label: '统一缩放 z', values: norm.normalized },
+    ...(s >= 3 ? [{ label: '乘 γ 后的输出 y', values: norm.out }] : []),
+  ], { title: '归一化前后：对齐同一分量' }), pairs('同一个除数作用于每项', ['x[d]', '÷ √(m+ε)', 'z[d]'], four(d => [n(input[d]), n(norm.divisor), n(norm.normalized[d])])));
   if (s >= 3) content.push(pairs('逐项相乘', ['z[d]', 'γ[d]', 'y[d]'], four(d => [n(norm.normalized[d]), n(weight[d]), n(norm.out[d])])), result(`${WIDTH} 维归一化向量，交给${second ? '第 9 页 SwiGLU' : '第 4 页 Q / K / V 投影'}。`));
   return [content.join(''), notes[s]];
 }
@@ -132,7 +136,9 @@ function combine(o) {
   ];
   if (s >= 1) content.push(line(box('14 × 64 维', '按头顺序拼接'), vec('拼接 H', a.mixed)));
   if (s >= 2) content.push(line(box('Wo · 896 → 896', '学习到的输出投影'), vec('注意力更新 O', a.projected)));
-  if (s >= 3) content.push(`<div class="calc-residual reveal"><div class="calc-bypass">旁路 X · 本层注意力前原始输入 ──→ ⊕</div>${pairs('同一分量对齐后相加', ['X[d]', '+ O[d]', '= R[d]'], four(d => [n(a.input[d]), n(a.projected[d]), n(a.residual[d])]))}</div>`, result('896 维残差结果 R → 第 8 页第二次 RMSNorm。'));
+  if (s >= 3) content.push(renderVectorComparison([
+    { label: '原输入 X', values: a.input }, { label: '注意力更新 O', values: a.projected }, { label: '相加结果 R', values: a.residual },
+  ], { title: '残差：原表示加上更新量' }), `<div class="calc-residual reveal"><div class="calc-bypass">旁路 X · 本层注意力前原始输入 ──→ ⊕</div>${pairs('同一分量对齐后相加', ['X[d]', '+ O[d]', '= R[d]'], four(d => [n(a.input[d]), n(a.projected[d]), n(a.residual[d])]))}</div>`, result('896 维残差结果 R → 第 8 页第二次 RMSNorm。'));
   return [content.join(''), notes[s]];
 }
 

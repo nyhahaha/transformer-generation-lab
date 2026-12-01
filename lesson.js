@@ -1,5 +1,6 @@
 import { WIDTH } from './engine.js';
 import { EOS, IM_START } from './qwen2-tokenizer.js';
+import { renderVectorComparison } from './study-ui.js';
 
 export const LESSON_STEPS = [
   ['UTF-8 编码', 'BPE 合并', '查词表'],
@@ -170,7 +171,9 @@ function renderNorm({ lesson, selected, step, rows, norms, escape }) {
       content.push(`<div class="lesson-metrics reveal" ${delay(3)}><span>均方 <b>${valueText(meanSquare)}</b></span><span>均方根 <b>${valueText(rms)}</b></span>${step === 2 ? `<span>实际除数 <b>${valueText(divisor)}</b></span>` : ''}</div>`);
     }
     content.push(componentTable(input, normalized, norms.blocks[0].rms1, out, step));
-    if (step === 3) content.push(vector(out, `RMSNorm 1 输出 Y[${position}]`));
+    if (step === 3) content.push(renderVectorComparison([
+      { label: '输入 x', values: input }, { label: '统一缩放 z', values: normalized }, { label: '乘 γ 后的输出 y', values: out },
+    ], { title: '归一化前后：对齐同一分量' }));
   }
   return [content.join(''), notes[step]];
 }

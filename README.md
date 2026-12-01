@@ -18,9 +18,11 @@
 
 第 4–12 页的逐步计算演示在 `computation-lesson.js`，页面保留 token、层、头和生成轮次的对应关系。完整矩阵可在详情中展开。启动器会依次检查 8765、随机端口和 IPv6 回环地址；使用自检成功后自动打开的实际地址。遇到连接问题可查看本地 `qwen-server.log`，该日志不上传。
 
+页面保留推理总览、12 个计算阶段和生成控制台。每个阶段显示当前观察的 token、位置、层、Q/KV 头，以及输入、操作、输出和观察重点。点选总览注意力圆点可追踪该项的 64 维点积、缩放、因果遮罩、真实权重与 V 的局部贡献；未来位置可查看遮罩前的对照分数，但实际权重与贡献始终为 0。归一化和注意力残差使用同一坐标尺度对照向量的前几个分量，完整运算仍使用全部维度。下载权重期间可以继续阅读前两个阶段，未加载的模型数值不会用演示值代替。
+
 ## 验证
 
-`node build.mjs` 生成页面；`node --test tests/model-download.mjs` 验证下载中断重试、分段缓存恢复、缓存损坏、超时和并发上限，不需要下载真实模型；`python -m unittest discover -s tests -p test_serve.py -v` 验证服务启动和地址切换。准备模型权重后，可运行 `node tests/computation-lessons.mjs`，验证真实权重下的子步骤数值与生成回放流程。
+`node build.mjs` 生成页面；`node --test tests/model-download.mjs tests/study-ui.mjs` 验证下载恢复、并发上限、注意力追踪、观察状态联动和加载期间阅读，不需要下载真实模型；`python -m unittest discover -s tests -p test_serve.py -v` 验证服务启动和地址切换。准备模型权重后，可运行 `node tests/computation-lessons.mjs`，验证真实权重下的子步骤数值与生成回放流程。
 
 ## 权重来源
 

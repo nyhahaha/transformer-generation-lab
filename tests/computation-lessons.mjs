@@ -6,6 +6,7 @@ import * as engine from '../engine.js';
 import * as lesson from '../lesson.js';
 import * as computation from '../computation-lesson.js';
 import * as tokenModule from '../qwen2-tokenizer.js';
+import * as studyUI from '../study-ui.js';
 import { Qwen2 } from '../qwen2-runtime.js';
 
 const base = new URL('../', import.meta.url);
@@ -73,7 +74,7 @@ let source = await readFile(new URL('app.js', base), 'utf8');
 source = source.replace(/^import .*;\r?\n/gm, '').replaceAll('import.meta.url', JSON.stringify(base.href))
   .replace(/^ensureTokenizer\(\)\.then.*$/m, '');
 source += '\nglobalThis.acceptance = { get state() { return state; }, go, navigate, showLessonStep, selectRound, selectPosition, setLayer, renderStage, async ready(fixture) { tokenizer = fixture.tokenizer; questionLesson = fixture.questionLesson; promptIds = fixture.ids; norms = fixture.norms; state = { ...startState(), activations: fixture.rows, logits: fixture.logits }; worker = { postMessage() { const pending = workerPending; workerPending = undefined; pending.resolve(fixture.append); } }; render(); } };';
-const context = vm.createContext({ ...engine, ...lesson, ...computation, ...tokenModule,
+const context = vm.createContext({ ...engine, ...lesson, ...computation, ...tokenModule, ...studyUI,
   createFlow: () => () => {}, modelJSON() { throw new Error('unexpected network'); }, URL,
   document: { getElementById: element, addEventListener() {}, querySelectorAll: () => [] },
   location: { hostname: 'localhost' }, matchMedia: () => ({ matches: false }), console,
