@@ -328,13 +328,26 @@ dialog{background:#fff6e4;border-color:#dfcba3;border-radius:8px 23px 9px 20px;c
 @media(prefers-reduced-motion:no-preference){.primary:active:not(:disabled){transform:translateY(2px);box-shadow:none}.view-tabs button:hover{transform:rotate(-3deg)}.stage-nav-button:hover{transform:translateX(2px)}.stage-nav-button[aria-current=step]:hover{transform:rotate(-1.5deg) translateX(2px)}}
 /* Stickers overlap the paper edges, while keeping every step label readable. */
 html{overflow:hidden}.tree-sticker{width:70px;height:79px;left:auto;right:-13px;bottom:-11px;transform:rotate(8deg)}.stage-sidebar:after{right:auto;left:17px;bottom:18px}.gift-sticker{bottom:-20px;right:-12px}
+
+/* Pine sits across the toolbar rim; ornaments hang in its clear middle area. */
+.experiment-toolbar{isolation:isolate;box-shadow:0 3px 0 #e2d5b744,0 5px 12px #79633f0c}
+.experiment-toolbar .flow-toolbar{position:relative;z-index:2}
+.toolbar-garland{position:absolute;inset:-12px -5px auto;height:24px;z-index:3;pointer-events:none;user-select:none}
+.toolbar-garland *{pointer-events:none}
+.pine-fringe{position:absolute;inset:0;background:url('./assets/pine-garland.svg') repeat-x left center;background-size:192px 24px;filter:drop-shadow(0 3px 2px #223e303b)}
+.toolbar-garland:before,.toolbar-garland:after{content:'';position:absolute;width:43px;height:27px;top:17px;background:url('./assets/pine-garland.svg') left center/216px 27px no-repeat;filter:drop-shadow(1px 3px 2px #233c3033)}
+.toolbar-garland:before{left:-14px;transform:rotate(71deg)}
+.toolbar-garland:after{right:-13px;transform:rotate(105deg)}
+.garland-ornaments{position:absolute;top:11px;left:25%;width:39%;max-width:510px;height:42px;object-fit:fill;filter:none}
+@media(max-width:1000px){.garland-ornaments{left:27%;width:28%;height:32px;top:14px}}
+@media(max-width:650px){.toolbar-garland{inset:-9px -3px auto;height:19px}.pine-fringe{background-size:152px 19px;filter:drop-shadow(0 2px 1.5px #223e3035)}.toolbar-garland:before,.toolbar-garland:after{width:26px;height:20px;top:14px;background-size:160px 20px}.toolbar-garland:before{left:-9px}.toolbar-garland:after{right:-9px}.garland-ornaments{top:9px;left:32%;width:34%;height:20px}}
 @media(min-width:1001px) and (max-height:850px){.inspector{gap:13px;padding-top:15px}.console{padding:12px}.console-heading{margin-top:7px;margin-bottom:10px}.console-label{margin-bottom:6px}.generated{min-height:50px;padding:8px}.generate-actions{margin-top:8px}.generate-actions .button{min-height:29px}.round-controls{margin-top:8px}.settings{padding:12px 8px}.settings h3{margin-bottom:9px}.seed-control{margin-top:8px}.inspect-link{padding-top:8px;margin-top:9px}.gift-sticker{display:none}.tree-sticker{width:55px;height:62px;right:-10px;bottom:-7px}.substep-anim{padding:9px 10px}.subscene{gap:6px}.substep-anim .id-summary{padding:7px;gap:4px}}
 </style></head>
 <body><a class="skip" href="#lab">跳到实验区</a>
 <header class="top"><div class="top-inner"><a href="#lab" class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>Transformer<span class="brand-sub">圣诞生成工坊</span></span></a><div class="top-meta"><span class="holiday-pill">✶ 圣诞皮肤已上线</span><button class="about-button" id="about-open" type="button">关于实验 <span aria-hidden="true">↗</span></button></div></div></header>
 <main id="top" class="app-shell">
 <section class="workspace-heading"><div><div class="eyebrow">12 月限定 <span>✧</span> 一份关于语言的礼物</div><h1>拆开一个 <em>Transformer</em><span class="heading-dot"> ✶</span></h1><p>从「你叫什么名字」开始，跟着 token 走完一次生成。</p></div><div class="holiday-art" aria-hidden="true"><span class="christmas-note">Merry little<br><em>tokens!</em></span><img class="sticker snowman-sticker" src="./assets/snowman.svg" alt=""><span class="postmark">DEC<br><b>25</b></span></div></section>
-<div class="experiment-toolbar"><div class="flow-toolbar">
+<div class="experiment-toolbar"><div class="toolbar-garland" aria-hidden="true"><span class="pine-fringe"></span><img class="garland-ornaments" src="./assets/garland-ornaments.svg" alt=""></div><div class="flow-toolbar">
           <div class="flow-input"><span>用户输入</span><strong>你叫什么名字</strong></div>
           <div class="flow-temperature"><div><label for="temperature">温度 T</label><output id="temperature-value" for="temperature">1.0</output></div><input id="temperature" type="range" min="0.2" max="2" step="0.1" value="1"></div>
           <label class="flow-sampling">采样策略<select id="method"><option value="greedy">贪心</option><option value="top-k">Top-k</option><option value="top-p">Top-p</option></select></label>
