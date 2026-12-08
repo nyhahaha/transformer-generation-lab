@@ -49,7 +49,7 @@ jobs:
         run: |
           node build.mjs
           mkdir -p _site/qwen2.5
-          cp index.html transformer.html learning.js learning-engine.js learning-lessons.js app.js workspace.js flow.js engine.js lesson.js computation-lesson.js model-cache.js model-request.js model-download.js qwen2-tokenizer.js qwen2-runtime.js qwen2-worker.js _site/
+          cp index.html course.html transformer.html learning.js learning.runtime.js learning-engine.js learning-lessons.js app.js workspace.js flow.js engine.js lesson.js computation-lesson.js model-cache.js model-request.js model-download.js qwen2-tokenizer.js qwen2-runtime.js qwen2-worker.js _site/
           cp -r assets _site/assets
           cp qwen2.5/tokenizer.json _site/qwen2.5/
           cp -r qwen2.5/q8-v1 _site/qwen2.5/

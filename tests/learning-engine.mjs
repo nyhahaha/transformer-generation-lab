@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createModel,forward,gradients,train,generate,softmax,contextVector} from '../learning-engine.js';
+import {createModel,forward,gradients,train,generate,softmax,contextVector,selectToken} from '../learning-engine.js';
 test('softmax stays normalized even for large scores',()=>{
   const p=softmax([10000,10001,9999]);assert.ok(p.every(Number.isFinite));
   assert.ok(Math.abs(p.reduce((a,b)=>a+b,0)-1)<1e-12);
@@ -26,4 +26,13 @@ test('training lowers loss and learns the full answer, including stop',()=>{
   assert.ok(after<before*.05,`loss ${before} -> ${after}`);
   const reply=generate(m);assert.equal(reply.tokens.join(''),'我是小知。');assert.equal(reply.stopped,true);
   for(let i=0;i<5;i++)assert.equal(forward(m,['我','是','小知','。'].slice(0,i)).chosen,i);
+});
+test('sampling honors greedy, top-k and top-p candidate bounds reproducibly',()=>{
+  const p=[.1,.4,.2,.25,.05];assert.equal(selectToken(p),1);
+  for(let seed=0;seed<100;seed++){
+    assert.equal(selectToken(p,{method:'top-k',k:1,seed}),1);
+    assert.equal(selectToken(p,{method:'top-p',p:.35,seed}),1);
+    const a=selectToken(p,{method:'top-k',k:2,seed,round:3});assert.ok([1,3].includes(a));
+    assert.equal(a,selectToken(p,{method:'top-k',k:2,seed,round:3}));
+  }
 });

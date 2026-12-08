@@ -1,6 +1,6 @@
 # 从零看懂 AI · 机器学习与神经网络
 
-从同一个问题 **「你叫什么名字」** 出发，用十关交互科普，解释文字怎样变成数值、数值怎样经过神经网络、候选 token 怎样拼成回答。每一关同时说明 **怎么算、画面发生了什么、这在实际任务里意味着什么**，再用一道小题检查理解。
+从同一个问题 **「你叫什么名字」** 出发，用十关交互科普，解释文字怎样变成数值、数值怎样经过神经网络、候选 token 怎样拼成回答。每一关同时说明 **怎么算、画面发生了什么、这在实际任务里意味着什么**，再用一道小题检查理解。课程沿用原有圣诞工作台：顶部输入与采样栏、左侧流程、中间图解和黄色便签、右侧生成控制台、底部下一步的位置与尺寸保持原版。
 
 [开始零基础课程](https://nyhahaha.github.io/transformer-generation-lab/) · [进入真实 Qwen 实验](https://nyhahaha.github.io/transformer-generation-lab/transformer.html)
 
@@ -21,7 +21,7 @@
 | 算出了答案，就算懂了吗 | 交换 token 顺序，比较平均向量 | 表示会丢失信息；单条问答训练成功不代表通用能力 |
 | 从小网络走向真实大模型 | 复述全流程，进入 Qwen | 共同的下一 token 循环，不同的模型规模与结构 |
 
-题目答错可重试，并有具体解释；答对解锁下一关。进度只保存在当前浏览器，不上传答题记录。支持回看已解锁的关卡、键盘操作节点与标签、减少动态效果偏好。窄屏可切换“动手实验 / 读懂含义与答题”，底部操作保持可见；节点图还能放大，并展开每条输入连线的实际乘积。
+题目答错可重试，并有具体解释；答对解锁下一关。进度只保存在当前浏览器，不上传答题记录。支持回看已解锁的关卡、键盘操作节点与标签、减少动态效果偏好。黄色便签内切换“画面变化 / 实际含义 / 闯关小测”，底部操作保持可见；窄屏沿用原来的上下排列与生成设置弹窗。节点图可以放大，并展开每条输入连线的实际乘积。
 
 ## 教学模型确实在计算什么
 
@@ -49,7 +49,7 @@ Windows 也可双击 `Start-Qwen.cmd`。保持终端开着，通过打开的本�
 node build.mjs
 ```
 
-构建生成两个入口：`index.html` 是零基础课程，`transformer.html` 是原有真实 Qwen 实验。样式分别内联，JavaScript 模块与 SVG 资源保持相对路径。圣诞纸张、贴纸、冬青与金白缎带下沿边饰继续保留。
+构建生成 `index.html`（零基础课程）、同内容的 `course.html`，以及 `transformer.html`（原有真实 Qwen 实验）。两个模式使用同一套原版页面骨架、`style.css` 与 `christmas.css`；`learning.css` 只补充教学图解的局部样式。样式内联，JavaScript 模块与 SVG 资源保持相对路径。圣诞纸张、贴纸、冬青与金白缎带下沿边饰继续保留。
 
 ## 真实 Qwen 实验
 
@@ -69,7 +69,7 @@ python pack_qwen.py /path/to/model.safetensors qwen2.5/q8-v1
 
 | 文件 | 用途 |
 | --- | --- |
-| `learn.html` / `learning.css` | 零基础课程模板与样式 |
+| `learn.html` / `learning.css` | 沿用原版工作台的课程模板 / 局部图解样式 |
 | `learning-lessons.js` | 十关原创解释、操作指引、边界说明与题目 |
 | `learning-engine.js` | 小网络前向计算、Softmax、梯度、训练与生成 |
 | `learning.js` | SVG 节点图、交互、进度、答题与课程控制 |
@@ -77,7 +77,7 @@ python pack_qwen.py /path/to/model.safetensors qwen2.5/q8-v1
 | `app.js` / `workspace.js` / `flow.js` | 真实模型实验、视图切换与全局推理图 |
 | `lesson.js` / `computation-lesson.js` | 真实模型分词和逐步计算图解 |
 | `assets/` | 本地 SVG 贴纸与冬青缎带边饰 |
-| `build.mjs` | 生成两个 HTML 入口 |
+| `build.mjs` | 生成课程、原版 Qwen 页与带内容版本号的启动模块 |
 | `.github/workflows/pages.yml` | 测试、准备真实权重并发布 GitHub Pages |
 
 ## 验证与部署
@@ -87,9 +87,9 @@ node --test tests/learning-engine.mjs tests/model-download.mjs
 python -m unittest discover -s tests -p test_serve.py -v
 ```
 
-小网络测试验证 Softmax 数值稳定性、上下文向量、全部参数的反向传播梯度与数值差分一致性，以及训练后包含结束标记的完整问答生成。浏览器另验证十关解锁、答错反馈、权重修改、激活切换、温度、逐 token 生成、训练损失、进度恢复、手机切换和放大节点图。
+小网络测试验证 Softmax 数值稳定性、上下文向量、全部参数的反向传播梯度与数值差分一致性，以及训练后包含结束标记的完整问答生成。浏览器另验证十关解锁、答错反馈、权重修改、激活切换、温度、逐 token 生成、训练损失、进度恢复、手机生成设置弹窗和放大节点图；另核对顶部输入栏和三栏主容器的坐标、宽高与原版一致。
 
-准备真实权重后，可运行 `node tests/computation-lessons.mjs` 检查 Qwen 的中间值与回放。合并到 `main` 后，GitHub Actions 自动测试、构建、准备权重并发布两种入口与全部资源；权重不提交进 Git。
+准备真实权重后，可运行 `node tests/computation-lessons.mjs` 检查 Qwen 的中间值与回放。合并到 `main` 后，GitHub Actions 自动测试、构建、准备权重并发布课程、真实实验与全部资源；权重不提交进 Git。
 
 ## 内容参考
 

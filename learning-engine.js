@@ -69,3 +69,17 @@ export function generate(model, limit = 12) {
   }
   return {tokens,stopped:false};
 }
+export function selectToken(probs,{method='greedy',k=3,p=.8,seed=42,round=0}={}) {
+  const ranked=probs.map((prob,id)=>({id,prob})).sort((a,b)=>b.prob-a.prob);
+  let kept=ranked;
+  if(method==='greedy')kept=ranked.slice(0,1);
+  else if(method==='top-k')kept=ranked.slice(0,Math.max(1,Math.min(probs.length,Math.trunc(k))));
+  else if(method==='top-p'){
+    kept=[];let mass=0;
+    for(const row of ranked){kept.push(row);mass+=row.prob;if(mass>=p)break}
+  }
+  let r=seed>>>0;for(let i=0;i<=round;i++)r=(Math.imul(r,1664525)+1013904223)>>>0;
+  const mass=kept.reduce((s,row)=>s+row.prob,0);let u=r/4294967296*mass;
+  for(const row of kept){u-=row.prob;if(u<0)return row.id}
+  return kept.at(-1).id;
+}
