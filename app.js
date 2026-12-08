@@ -119,7 +119,7 @@ function renderConsole() {
   const reply = (tokenizer && decode(state.history.map(round => round.chosen), !state.done)) ?? '';
   byId('decoded-reply').textContent = reply || (emitted ? '等待拼成完整字符' : '');
   byId('decoded-reply').hidden = emitted === 0;
-  const html = state.history.length ? state.history.map((round, i) => `<button type="button" data-round="${i}" class="generated-token ${round.chosen === EOS || round.chosen === END_OF_TEXT ? 'eos' : ''} ${i === state.round ? 'is-selected' : ''}" aria-pressed="${i === state.round}" aria-label="第 ${i + 1} 轮，${showToken(round.chosen)}">${showToken(round.chosen)}</button>`).join('') : '<span class="placeholder">等待生成</span>';
+  const html = state.history.length ? state.history.map((round, i) => `<button type="button" data-round="${i}" class="generated-token ${round.chosen === EOS || round.chosen === END_OF_TEXT ? 'eos' : ''} ${i === state.round ? 'is-selected' : ''}" aria-pressed="${i === state.round}" aria-label="第 ${i + 1} 轮，${showToken(round.chosen)}">${showToken(round.chosen)}</button>`).join('') : '<span class="placeholder"><span class="waiting-doodle" aria-hidden="true">✧</span>下一份回答，还在礼物盒里</span>';
   if (byId('generated').innerHTML !== html) byId('generated').innerHTML = html;
   byId('generate').disabled = byId('run').disabled = state.done || busy || !state.logits;
   byId('reset').disabled = busy || !tokenizer;
@@ -297,6 +297,7 @@ function sequenceContent(round) {
 }
 
 function renderStage() {
+  document.querySelector('.stage-card').dataset.stage = state.stage;
   const round = selectedRound();
   const lesson = usesIntroLesson();
   const positions = visiblePositions(round.length);
@@ -307,6 +308,7 @@ function renderStage() {
   const [title, name, description] = stages[state.stage];
   byId('stage-intro').innerHTML = `<div class="stage-overline"><span>${pad(state.stage + 1)} / ${name}</span>${lesson ? '' : `<span class="tag">第 ${state.round + 1} 轮</span>`}</div><h3 id="stage-title">${title}</h3><p>${description}</p>`;
   const lessonFinished = state.lessonStep === stepNames().length;
+  byId('next-hint').textContent = stepNames()[state.lessonStep] ?? (state.stage === 11 ? '继续生成或回看轮次' : stages[Math.min(11, state.stage + 1)][0]);
   byId('next').textContent = !lessonFinished ? '下一步' : state.stage === 11 ? '开始下一轮' : state.stage === 8 && state.layer < LAYERS - 1 ? `进入第 ${state.layer + 2} 层` : `进入${stages[state.stage + 1][0]}`;
   const selector = (name, id, options, value, keys = options.map((_, i) => i)) => `<div class="tool-part"><label for="${id}">${name}</label><select id="${id}" class="tiny-button">${options.map((option, i) => `<option value="${keys[i]}"${keys[i] === value ? ' selected' : ''}>${option}</option>`).join('')}</select></div>`;
   byId('stage-tools').innerHTML = round.logits && inLayer ? `<div class="stage-tools">${selector('解码层', 'layer', Array.from({ length: LAYERS }, (_, i) => `第 ${i + 1} 层`), state.layer)}${withHead ? selector('注意力头', 'head', Array.from({ length: HEADS }, (_, i) => `头 ${i + 1}`), state.head) : ''}${lesson ? '' : selector('正文与回答', 'position', positions.map(positionLabel), state.row, positions)}</div>` : '';
@@ -362,7 +364,7 @@ const updateDiagram = createFlow({
   openStage(stage) {
     go(stage);
     byId('stage-title').setAttribute('tabindex', '-1');
-    byId('stage-title').focus();
+    byId('stage-title').focus({ preventScroll: true });
   },
 });
 
@@ -393,9 +395,10 @@ function renderOverview() {
 function go(stage, scroll = false) {
   if (stage !== state.stage) state.lessonStep = 0;
   state.stage = stage;
+  document.dispatchEvent(new Event('lab:show-lesson'));
   if (usesIntroLesson() && questionLesson && !visiblePositions().includes(state.row)) state.row = questionLesson.tokens[state.lessonToken].position;
   render();
-  if (scroll && matchMedia('(max-width: 570px)').matches) byId('stage-intro').scrollIntoView({ block: 'start' });
+  byId('stage-content').scrollTop = 0;
 }
 
 function setLayer(layer) {
@@ -725,4 +728,4 @@ byId('seed').addEventListener('change', event => {
 byId('sample-link').addEventListener('click', event => { event.preventDefault(); go(10, true); });
 
 render();
-ensureTokenizer().then(() => loadModel()).catch(error => status(`${error.message}。可点击「加载 Qwen2.5」重试。`));
+ensureTokenizer().catch(error => status(`${error.message}。可点击「加载 Qwen2.5」重试。`));

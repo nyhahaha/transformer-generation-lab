@@ -62,8 +62,8 @@ function renderText(lesson, question, step, escape) {
     explanation('同色的相邻字节归到同一个 token。放大的例子来自整句分词过程里与「你」相关的两次合并，完整结果在下面。', 'BPE 训练时反复合并常见的相邻块，并记录规则顺序。分词时按已学好的优先级合并整句字节，直到没有可用规则。'),
     explanation('连线从字节合成的 token 指向词表 ID，最下面按原顺序列出整个问题。', 'Token ID 是词表里的固定编号。下一页用同一排 ID 查词嵌入。'),
   ];
-  const content = [caption('用户正文'), input];
-  if (step >= 1) {
+  const content = step < 2 ? [caption('用户正文'), input] : [];
+  if (step === 1) {
     const groups = step >= 2 && lesson ? lesson.tokens.flatMap(({ bytes }, i) => Array.from(bytes, () => i + 1)) : [];
     let offset = 0;
     const cells = chars.map((char, i) => `<div class="lesson-byte-group${step === 1 ? ' reveal' : ''}" ${delay(i, 125)}><b>${escape(char)}</b><span>${Array.from(encoder.encode(char), byte => {
@@ -75,7 +75,7 @@ function renderText(lesson, question, step, escape) {
   if (!lesson && step >= 2) {
     content.push('<p class="lesson-pending">正在读取千问分词器。若加载失败，可使用上方的「加载 Qwen2.5」重试。</p>');
   }
-  if (lesson && step >= 2) {
+  if (lesson && step === 2) {
     const { tokens, bytes, merges } = lesson;
     const firstEnd = tokens[0].bytes.length;
     const demo = merges.filter(merge => merge.start >= tokens[0].start && merge.end <= firstEnd);

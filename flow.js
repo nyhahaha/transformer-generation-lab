@@ -4,7 +4,7 @@ const colors = {
   query: '#5279ef',
   key: '#df7782',
   value: '#43a886',
-  mixed: '#7e62e8',
+  mixed: '#608877',
 };
 
 export function createFlow({ pickRow, selectLayer, selectHead, openStage, layers, heads }) {
