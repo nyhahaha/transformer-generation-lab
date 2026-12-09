@@ -151,6 +151,7 @@ function go(i){
   if($('selected-calculation'))$('selected-calculation').open=false;
   $('lesson-main').dataset.currentLesson=i;renderControls();renderScene();renderQuiz();renderNav();applyView();applyExplain();
   $('experiment-panel').scrollTop=0;$('explain-panel').scrollTop=0;
+  if(originalShell&&window.scrollY>0)document.querySelector('.workspace-panel').scrollIntoView({block:'start',behavior:'instant'});
 }
 function applyView(focus=false){
   if(originalShell)return;
