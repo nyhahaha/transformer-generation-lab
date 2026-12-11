@@ -36,3 +36,9 @@ html.course-page{height:auto;min-height:100%;overflow-x:clip;overflow-y:auto;scr
 @media(prefers-reduced-motion:reduce){.course-shell .quiz-cheer{animation:none}.course-shell .quiz-sparkles{display:none}}
 
 .course-shell .round-hint{font-size:10px;line-height:1.8;color:#a18a64;margin:7px 0 0}.course-shell .round-detail{padding:10px;margin-top:9px;border:1px dashed #d8c69e;background:#fff7e5;border-radius:4px 10px 4px 8px;overflow-wrap:anywhere}.course-shell .round-detail>span{font-size:10px;line-height:1.7;color:#a18a64}.course-shell .round-detail p{font-size:12px;line-height:1.7;color:#796947;margin:4px 0 8px}.course-shell .generate-actions{flex-wrap:wrap}.course-shell #restart-console{font-size:10px}
+
+.course-shell .explain-tabs button[aria-pressed=true]{border-bottom-color:#af8052;color:#8b683f}
+.course-shell #quiz-view{margin-top:15px;padding-top:12px;border-top:1px dashed #ccb68180}
+.course-shell .round-scene-title{font-size:13px;color:#8e6b45;margin:0 0 12px;line-height:1.7}
+.course-shell .round-output{padding:12px;margin-top:10px;border:1px solid #dacba7;border-radius:5px 12px 5px 9px;background:#edf0df;color:#6f8057}
+.course-shell .round-output small{display:block;font-size:11px;line-height:1.8}.course-shell .round-output strong{display:inline-block;font-size:24px;font-weight:500;margin:6px 14px 4px 0}.course-shell .round-output>span{font-size:11px}.course-shell .round-output p{font-size:11px;line-height:1.9;margin:5px 0 0}.course-shell .round-scene .vector-ribbon{margin-bottom:12px}.course-shell .round-scene>.network-diagram{height:260px}

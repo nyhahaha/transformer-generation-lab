@@ -26,9 +26,10 @@ try{
   while(passed.has(unlocked)&&unlocked<LESSONS.length-1)unlocked++;
 }catch{$('save-status').textContent='当前浏览器无法保存进度，本次仍可正常学习'}
 function persist(){try{localStorage.setItem('ai-learning-v1',JSON.stringify({passed:[...passed]}))}catch{$('save-status').textContent='本次进度仅在当前页面保留'}}
-function activeModel(){return lesson===7?trainingModel:model}
+function roundRecord(){return inspectRound>=0?history[inspectRound]:null}
+function activeModel(){return roundRecord()?.model||(lesson===7?trainingModel:model)}
 function shownPrefix(){return lesson===6&&inspectRound>=0?(history[inspectRound]?.prefixBefore||[]):prefix}
-function trace(){const f=forward(activeModel(),lesson===6?shownPrefix():[],temperature,lesson===4?useActivation:true);f.chosen=selectToken(f.probs,{method:samplingMethod,k:samplingK,p:samplingP,seed:samplingSeed,round:lesson===6?shownPrefix().length:0});return f}
+function trace(){if(roundRecord())return roundRecord().trace;const f=forward(activeModel(),lesson===6?shownPrefix():[],temperature,lesson===4?useActivation:true);f.chosen=selectToken(f.probs,{method:samplingMethod,k:samplingK,p:samplingP,seed:samplingSeed,round:lesson===6?shownPrefix().length:0});return f}
 function chips(tokens, className=''){return tokens.map(t=>`<span class="text-token ${className}">${esc(t)}</span>`).join('')}
 function renderNav(){
   $('lesson-nav').innerHTML=LESSONS.map((l,i)=>`${originalShell?({0:'<div class="stage-group">从零开始</div>',1:'<div class="stage-group">文字进入计算</div>',3:'<div class="stage-group">神经网络</div>',5:'<div class="stage-group">输出、学习与理解</div>'}[i]||''):''}<button type="button" class="${originalShell?'stage-nav-button':''}" data-lesson="${i}" ${i>unlocked?'disabled':''} ${i===lesson?'aria-current="step"':''}><span class="nav-number">${passed.has(i)?'✓':String(i+1).padStart(2,'0')}</span><span>${l.short}</span>${i>unlocked?'<span class="lock-label">未解锁</span>':''}</button>`).join('');
@@ -49,6 +50,10 @@ function renderQuiz(){
   $('quiz-feedback').className=passed.has(lesson)?'good':'';
 }
 function renderControls(){
+  if(roundRecord()){
+    $('experiment-controls').innerHTML=`<span class="control-caption">回看第 ${inspectRound+1} 轮 · 生成时的真实计算</span><button type="button" data-action="return-course">返回本关图解</button><button type="button" data-action="expand-network" class="expand-network">放大节点图</button>`;
+    return;
+  }
   const buttons=(items)=>items.map(([id,text])=>`<button type="button" data-action="${id}">${text}</button>`).join('');
   let html='';
   if(lesson===0)html=buttons([['tour','沿着路线走'],['show-ai','AI / 机器学习 / 神经网络']]);
@@ -64,10 +69,11 @@ function renderControls(){
   $('experiment-controls').innerHTML=html;$('experiment-controls').title=LESSONS[lesson].action;
 }
 function network(f,{single=false,training=false}={}){
+  const replaying=!!roundRecord(),layerPhase=replaying?3:lesson===4?phase:3;
   const mobile=matchMedia('(max-width:650px)').matches,W=mobile?360:600;
   const xs=mobile?[48,179,310]:[60,290,520];
   const inY=[85,165,245], hidY=single?[160]:[52,92,132,172,212,252], outY=[62,110,158,206,254];
-  const scoreMode=lesson===5&&showScores;
+  const scoreMode=!replaying&&lesson===5&&showScores;
   const incoming=(kind,i,k)=>selected.kind===kind&&selected.i===i&&(!single||kind==='hidden');
   const edges=[];
   const g=training?gradients(trainingModel).g:null;
@@ -78,13 +84,13 @@ function network(f,{single=false,training=false}={}){
   const node=(kind,i,x,y,value,label,visible=true)=>{
     const selectedNode=selected.kind===kind&&selected.i===i;
     const picked=kind==='output'&&f.chosen===i;
-    const shown=kind==='output'&&!scoreMode&&!(lesson===4&&phase<3)?(value>0&&value<.001?'<0.1%':pct(value)):n(value,2);
+    const shown=kind==='output'&&!scoreMode&&layerPhase>=3?(value>0&&value<.001?'<0.1%':pct(value)):n(value,2);
     return `<g class="network-node ${selectedNode?'is-selected':''} ${picked?'is-picked':''} ${visible?'':'not-reached'}" role="button" tabindex="0" data-node="${kind}-${i}" aria-label="${esc(label)}，${visible?n(value):'尚未展开'}，点击查看计算"><title>${esc(label)}：${n(value)}</title><circle cx="${x}" cy="${y}" r="${kind==='hidden'?19:23}"/><text class="node-name" x="${x}" y="${y-5}" text-anchor="middle">${esc(label==='<结束>'?'结束':label)}</text><text class="node-value" x="${x}" y="${y+10}" text-anchor="middle">${visible?esc(shown):'?'}</text></g>`;
   };
   const nodes=f.x.map((v,i)=>node('input',i,xs[0],inY[i],v,`x${i+1}`));
-  for(let j=0;j<(single?1:HIDDEN);j++)nodes.push(node('hidden',j,xs[1],hidY[j],f.h[j],`H${j+1}`,lesson!==4||phase>=1));
-  if(!single)for(let k=0;k<5;k++)nodes.push(node('output',k,xs[2],outY[k],scoreMode||lesson===4&&phase<3?f.logits[k]:f.probs[k],ANSWER_TOKENS[k],lesson!==4||phase>=2));
-  return `<div class="diagram-head"><span>${single?'放大 H1 节点':training?'梯度从误差向前面各层传递':'点任意节点，查看数值从哪里来'}</span><span>绿正 / 红负 · 显示值已取近似</span></div><svg class="network-diagram ${single?'single-neuron':''}" viewBox="0 0 ${single?xs[1]+85:W} 300" role="group" aria-label="神经网络节点与层的交互图"><text class="layer-label" x="${xs[0]}" y="19" text-anchor="middle">输入 · 3 个坐标</text><text class="layer-label" x="${xs[1]}" y="19" text-anchor="middle">${single?'一个隐藏节点':'隐藏层 · 6 个节点'}</text>${single?'':`<text class="layer-label" x="${xs[2]}" y="19" text-anchor="middle">输出 · 5 个候选</text>`}<g>${edges.join('')}</g>${nodes.join('')}<text class="layer-caption" x="${xs[0]}" y="293" text-anchor="middle">上下文向量</text><text class="layer-caption" x="${xs[1]}" y="293" text-anchor="middle">${lesson===4&&!useActivation?'直接传递 z':'激活值 h'}</text>${single?'':`<text class="layer-caption" x="${xs[2]}" y="293" text-anchor="middle">${scoreMode||lesson===4&&phase<3?'原始分数':'预测概率'}</text>`}</svg><div class="diagram-legend"><span><i class="positive-line"></i>${training?'正梯度':'正权重'}</span><span><i class="negative-line"></i>${training?'负梯度':'负权重'}</span><span>${training?'线宽是缩放后的梯度绝对值，非信号倒流':'线的粗细表示权重绝对值，不是概率'}</span></div>`;
+  for(let j=0;j<(single?1:HIDDEN);j++)nodes.push(node('hidden',j,xs[1],hidY[j],f.h[j],`H${j+1}`,layerPhase>=1));
+  if(!single)for(let k=0;k<5;k++)nodes.push(node('output',k,xs[2],outY[k],scoreMode||layerPhase<3?f.logits[k]:f.probs[k],ANSWER_TOKENS[k],layerPhase>=2));
+  return `<div class="diagram-head"><span>${single?'放大 H1 节点':training?'梯度从误差向前面各层传递':'点任意节点，查看数值从哪里来'}</span><span>绿正 / 红负 · 显示值已取近似</span></div><svg class="network-diagram ${single?'single-neuron':''}" viewBox="0 0 ${single?xs[1]+85:W} 300" role="group" aria-label="神经网络节点与层的交互图"><text class="layer-label" x="${xs[0]}" y="19" text-anchor="middle">输入 · 3 个坐标</text><text class="layer-label" x="${xs[1]}" y="19" text-anchor="middle">${single?'一个隐藏节点':'隐藏层 · 6 个节点'}</text>${single?'':`<text class="layer-label" x="${xs[2]}" y="19" text-anchor="middle">输出 · 5 个候选</text>`}<g>${edges.join('')}</g>${nodes.join('')}<text class="layer-caption" x="${xs[0]}" y="293" text-anchor="middle">上下文向量</text><text class="layer-caption" x="${xs[1]}" y="293" text-anchor="middle">${!roundRecord()&&lesson===4&&!useActivation?'直接传递 z':'激活值 h'}</text>${single?'':`<text class="layer-caption" x="${xs[2]}" y="293" text-anchor="middle">${scoreMode||layerPhase<3?'原始分数':'预测概率'}</text>`}</svg><div class="diagram-legend"><span><i class="positive-line"></i>${training?'正梯度':'正权重'}</span><span><i class="negative-line"></i>${training?'负梯度':'负权重'}</span><span>${training?'线宽是缩放后的梯度绝对值，非信号倒流':'线的粗细表示权重绝对值，不是概率'}</span></div>`;
 }
 function contextStrip(){return `<div class="context-strip"><small>${inspectRound>=0?'查看第 '+(inspectRound+1)+' 轮输入，按当前参数重新计算':'本轮实际上下文'}</small><div>${chips(QUESTION_TOKENS)}${chips(shownPrefix(),'reply-token')}</div></div>`}
 function activationPlot(f){
@@ -102,8 +108,15 @@ function trainingScene(f){
   const line=lossHistory.map((p,i)=>`${35+(p.step/Math.max(1,last.step))*510},${135-p.loss/max*110}`).join(' ');
   return `<div class="training-stats"><span>训练步数<strong>${trainingSteps}</strong></span><span>平均损失<strong>${n(loss,4)}</strong></span><span>首轮预测「我」<strong>${pct(f.probs[0])}</strong></span></div><svg class="loss-chart" viewBox="0 0 580 165" role="img" aria-label="真实训练损失随训练步数变化"><path d="M35 15v125h510" fill="none" stroke="#d0c7b1"/><polyline points="${line}" fill="none" stroke="#9a5946" stroke-width="2.5"/><circle cx="${35+(last.step/Math.max(1,last.step))*510}" cy="${135-last.loss/max*110}" r="3" fill="#9a5946"/><text x="8" y="20">损失</text><text x="35" y="159">0</text><text x="500" y="159">${last.step} 步</text></svg><details class="training-samples"><summary>模型实际学习的 5 条样本</summary><table><thead><tr><th>已经有的上下文</th><th>期望下一个 token</th></tr></thead><tbody>${TRAINING.map(s=>`<tr><td>${PROMPT}${s.prefix.join('')}</td><td>${esc(ANSWER_TOKENS[s.y])}</td></tr>`).join('')}</tbody></table></details>${network(f,{training:true})}`;
 }
+function roundScene(record){
+  const tokens=[...QUESTION_TOKENS,...record.prefixBefore],f=record.trace;
+  const ended=record.token==='<结束>',after=record.prefixBefore.concat(ended?[]:[record.token]);
+  return `<div class="round-scene" data-round="${inspectRound}"><p class="round-scene-title">第 ${inspectRound+1} 轮 · 输入怎样变成下一个 token</p><div class="context-strip"><small>① 本轮输入：原问题 + 此前生成的内容</small><div>${chips(QUESTION_TOKENS)}${chips(record.prefixBefore,'reply-token')}</div></div><div class="vector-ribbon"><span>② ${tokens.length} 个 token 的向量按列平均</span>${f.x.map((x,i)=>`<span class="vector-chip"><small>x${i+1}</small>${n(x)}</span>`).join('')}</div><details class="connection-breakdown"><summary>展开本轮各 token 的向量与平均计算</summary><table><thead><tr><th>Token</th><th>坐标 1</th><th>坐标 2</th><th>坐标 3</th></tr></thead><tbody>${tokens.map(t=>`<tr><th>${esc(t)}</th>${EMBEDDINGS[VOCAB.indexOf(t)].map(x=>`<td>${n(x,1)}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="math-line">${[0,1,2].map(d=>`x${d+1} = (${tokens.map(t=>n(EMBEDDINGS[VOCAB.indexOf(t)][d],1)).join(' + ')}) ÷ ${tokens.length} = ${n(f.x[d])}`).join('<br>')}</p></details><p class="scene-note">③ 三个坐标进入隐藏层：每个节点先乘权重、求和、加偏置，再经过 Sigmoid。隐藏值继续进入输出层，得到分数，再用 Softmax 转成概率。点击节点查看本轮的实际计算。</p>${network(f)}<div class="round-output"><small>④ 按 ${esc(record.method)} 策略选出的 token · 温度 ${n(record.temperature,1)}</small><strong>${esc(ended?'〈结束〉':record.token)}</strong><span>本轮模型概率 ${pct(record.prob)}</span><p>${ended?'结束标记不拼进正文，生成到此停止。':`追加后回答「${esc(after.join(''))}」。下一轮会把新增 token 一起作为输入，重新计算整个网络。`}</p></div></div>`;
+}
 function renderScene(){
   const f=trace();let html='';
+  if(roundRecord())html=roundScene(roundRecord());
+  else{
   if(lesson===0){
     const labels=['输入文本','转成数值','经过网络','得到回答'];
     const facts=['问题是我们要处理的数据。','数值表示使文字能参与计算。','已学到的参数决定数字怎样相互影响。',`教学模型逐轮生成：${generate(baseline).tokens.join('')}`];
@@ -118,6 +131,7 @@ function renderScene(){
   if(lesson===7)html=trainingScene(f);
   if(lesson===8)html=`<div class="order-comparison"><section><small>原序列</small><div>${chips(QUESTION_TOKENS)}</div><code>[${contextVector().map(v=>n(v)).join(', ')}]</code></section><section><small>${reversed?'交换后的序列':'点击上方按钮，交换前两个 token'}</small><div>${chips(reversed?['叫','你','什么','名字']:QUESTION_TOKENS)}</div><code>[${contextVector().map(v=>n(v)).join(', ')}]</code></section></div><div class="limit-notice"><strong>句子顺序变了，平均值却没变。</strong><p>这个输入表示没有保留语序，后面的网络就收不到这部分信息。这说明为什么语言模型需要更合适的结构，而不是只堆更多节点。</p></div><p class="scene-note">本课只演示一条问答；在这 5 个训练上下文上答对，不是通用语言能力的证据。</p>`;
   if(lesson===9){const summaries=['分词把文字变成模型处理的单位，ID 用来索引。','嵌入将 ID 对应到向量，让 token 进入数值计算。','参数、层、激活决定表示怎样被组合与变换。','输出分数转成候选概率，按策略选一个 token。','把刚选出的 token 追加到上下文，重新计算，直到停止。'];html=`<div class="summary-path">${['文字','Token ID','向量','网络计算','候选概率','一个 token','接回上下文'].map((s,i)=>`<span class="${i===overview+1?'focus':''}">${s}</span>`).join('')}</div><p class="tour-fact">${summaries[overview%5]}</p><table class="comparison-table"><thead><tr><th>对照</th><th>本课教学模型</th><th>真实 Qwen 实验</th></tr></thead><tbody><tr><th>文本表示</th><td>固定小词表、3 维向量、简单平均</td><td>自己的 BPE 分词器、896 维表示、位置机制</td></tr><tr><th>核心计算</th><td>6 个隐藏节点，Sigmoid</td><td>24 层解码器，注意力与 SwiGLU 等</td></tr><tr><th>候选范围</th><td>5 个教学 token</td><td>模型的全词表</td></tr><tr><th>共同的循环</th><td colspan="2">根据当前上下文预测下一 token，选择、追加，再计算</td></tr></tbody></table><p class="scene-note">本课回答「我是小知。」；真实模型如何回答，由其权重与生成策略决定。</p>`;}
+  }
   $('lesson-scene').innerHTML=html;
   if(originalShell&&lesson===0){const nesting=$('lesson-scene').querySelector('.ai-nesting');if(nesting){const details=document.createElement('details');details.className='concept-details';const summary=document.createElement('summary');summary.textContent='打开 AI、机器学习、神经网络的关系';nesting.replaceWith(details);details.append(summary,nesting)}}
   renderDetail(f);
@@ -125,22 +139,22 @@ function renderScene(){
   if($('network-dialog').open)renderNetworkDialog();
 }
 function renderNetworkDialog(){
-  $('network-dialog-scene').innerHTML=network(trace(),{single:lesson===3,training:lesson===7})+(lesson===4?activationPlot(trace()):'');
+  $('network-dialog-scene').innerHTML=network(trace(),{single:!roundRecord()&&lesson===3,training:!roundRecord()&&lesson===7})+(!roundRecord()&&lesson===4?activationPlot(trace()):'');
   $('network-dialog-detail').innerHTML=$('calculation-detail').innerHTML;
-  $('network-dialog-tip').textContent=lesson===7?'图中连线显示当前梯度：绿色为正，红色为负。下面给出最后一次参数更新的实际计算。':'点一个节点，下面会显示它的实际计算和含义。绿色连线是正权重，红色连线是负权重。';
+  $('network-dialog-tip').textContent=!roundRecord()&&lesson===7?'图中连线显示当前梯度：绿色为正，红色为负。下面给出最后一次参数更新的实际计算。':'点一个节点，下面会显示它的实际计算和含义。绿色连线是正权重，红色连线是负权重。';
 }
 function renderDetail(f){
   const current=activeModel();let title='',formula='',meaning='',breakdown='';
-  if(lesson===0){title='先记住两件事';formula='训练：用例子调整参数。推理：用已有参数处理输入。';meaning='本课先使用已训练的参数拆开推理过程，再让你从随机参数开始，亲手观察训练。'}
-  else if(lesson===1){title=`「${QUESTION_TOKENS[pickedToken]}」的 ID = ${pickedToken}`;formula=`查词表：${QUESTION_TOKENS[pickedToken]} → ${pickedToken}`;meaning='这是索引操作，还没有在计算“这个词有多重要”。'}
-  else if(lesson===2){title='把平均值算清楚';formula=`x₁ = (${QUESTION_TOKENS.map((_,i)=>n(EMBEDDINGS[i][0],1)).join(' + ')}) ÷ 4 = ${n(f.x[0])}`;meaning=`选中的「${QUESTION_TOKENS[pickedToken]}」贡献一行向量；三个平均值一起进入下一层。这里没有额外附加一个“词义分数”。`}
-  else if(lesson===7){title='最后一步，参数具体怎样改';if(lastUpdate){formula=`w = ${n(lastUpdate.before,5)} − ${n(lastUpdate.rate,1)} × (${n(lastUpdate.gradient,5)}) = ${n(lastUpdate.after,5)}`;meaning='这是 x₁ → H1 这条连线最后一次更新的实际数值。误差经链式求导，告诉它怎样微调；图里显示当前梯度。'}else{formula=`初始平均损失 = ${n(gradients(trainingModel).loss,4)}`;meaning='先看随机参数的预测，再点击训练。图上的输出不是预设答案，损失曲线也不是装饰动画。'}}
-  else if(lesson===8){title='表示方法决定保留哪些信息';formula='平均(a, b, c, d) = 平均(b, a, c, d)';meaning='顺序信息在汇总时已丢失。这是表示的限制，不能靠把这次输出的概率调高来补回。'}
-  else if(lesson===9){title=passed.has(9)?'你已走完从输入到输出的路径':'用自己的话连起来';formula='输入 → token → 向量 → 带参数的计算 → 下一 token → 追加并循环';meaning='计算的每一处都有明确作用。能够复述这些作用，比背住一个网络名称更接近理解。'}
+  if(!roundRecord()&&lesson===0){title='先记住两件事';formula='训练：用例子调整参数。推理：用已有参数处理输入。';meaning='本课先使用已训练的参数拆开推理过程，再让你从随机参数开始，亲手观察训练。'}
+  else if(!roundRecord()&&lesson===1){title=`「${QUESTION_TOKENS[pickedToken]}」的 ID = ${pickedToken}`;formula=`查词表：${QUESTION_TOKENS[pickedToken]} → ${pickedToken}`;meaning='这是索引操作，还没有在计算“这个词有多重要”。'}
+  else if(!roundRecord()&&lesson===2){title='把平均值算清楚';formula=`x₁ = (${QUESTION_TOKENS.map((_,i)=>n(EMBEDDINGS[i][0],1)).join(' + ')}) ÷ 4 = ${n(f.x[0])}`;meaning=`选中的「${QUESTION_TOKENS[pickedToken]}」贡献一行向量；三个平均值一起进入下一层。这里没有额外附加一个“词义分数”。`}
+  else if(!roundRecord()&&lesson===7){title='最后一步，参数具体怎样改';if(lastUpdate){formula=`w = ${n(lastUpdate.before,5)} − ${n(lastUpdate.rate,1)} × (${n(lastUpdate.gradient,5)}) = ${n(lastUpdate.after,5)}`;meaning='这是 x₁ → H1 这条连线最后一次更新的实际数值。误差经链式求导，告诉它怎样微调；图里显示当前梯度。'}else{formula=`初始平均损失 = ${n(gradients(trainingModel).loss,4)}`;meaning='先看随机参数的预测，再点击训练。图上的输出不是预设答案，损失曲线也不是装饰动画。'}}
+  else if(!roundRecord()&&lesson===8){title='表示方法决定保留哪些信息';formula='平均(a, b, c, d) = 平均(b, a, c, d)';meaning='顺序信息在汇总时已丢失。这是表示的限制，不能靠把这次输出的概率调高来补回。'}
+  else if(!roundRecord()&&lesson===9){title=passed.has(9)?'你已走完从输入到输出的路径':'用自己的话连起来';formula='输入 → token → 向量 → 带参数的计算 → 下一 token → 追加并循环';meaning='计算的每一处都有明确作用。能够复述这些作用，比背住一个网络名称更接近理解。'}
   else if(selected.kind==='input') {title=`输入坐标 x${selected.i+1}`;formula=`x${selected.i+1} = ${n(f.x[selected.i],5)}`;meaning='这是当前上下文各 token 嵌入在同一列的平均值。它是网络收到的数据，不是参数，也不是输出的置信度。'}
   else if(selected.kind==='hidden'){
-    const j=lesson===3?0:selected.i;title=`隐藏节点 H${j+1}：${lesson===4&&!useActivation?'激活已关闭，直接传递加权和':'乘、加，再激活'}`;
-    formula=`z = ${f.x.map((x,i)=>`(${n(x)} × ${n(current.w1[j][i])})`).join(' + ')} + (${n(current.b1[j])}) = ${n(f.z[j])}；h = ${lesson===4&&!useActivation?'z':'1 / (1 + exp(−z))'} = ${n(f.h[j])}`;
+    const j=!roundRecord()&&lesson===3?0:selected.i;title=`隐藏节点 H${j+1}：${!roundRecord()&&lesson===4&&!useActivation?'激活已关闭，直接传递加权和':'乘、加，再激活'}`;
+    formula=`z = ${f.x.map((x,i)=>`(${n(x)} × ${n(current.w1[j][i])})`).join(' + ')} + (${n(current.b1[j])}) = ${n(f.z[j])}；h = ${!roundRecord()&&lesson===4&&!useActivation?'z':'1 / (1 + exp(−z))'} = ${n(f.h[j])}`;
     meaning='三个乘积分别对应三条输入连线，最后一项是偏置。这个节点给下一层提供一个新的数值组合，不能把它直接命名为“理解了名字”。';
     breakdown=`<details class="connection-breakdown"><summary>展开每条连线的实际贡献</summary><table><thead><tr><th>来自哪里</th><th>输入</th><th>权重</th><th>乘积</th></tr></thead><tbody>${f.x.map((x,i)=>`<tr><th>x${i+1}</th><td>${n(x,4)}</td><td>${n(current.w1[j][i],4)}</td><td>${n(x*current.w1[j][i],4)}</td></tr>`).join('')}<tr><th>偏置</th><td colspan="3">${n(current.b1[j],4)}</td></tr></tbody></table></details>`;
   }else{
@@ -168,8 +182,8 @@ function applyView(focus=false){
   for(const kind of ['experiment','explain']){const tab=$(kind+'-tab');tab.setAttribute('aria-selected',String(view===kind));tab.tabIndex=view===kind?0:-1;if(focus&&view===kind)tab.focus()}
 }
 function applyExplain(){
-  $('meaning-view').hidden=explainMode!=='meaning';if($('reality-view'))$('reality-view').hidden=explainMode!=='reality';$('quiz-view').hidden=explainMode!=='quiz';$('to-quiz').hidden=explainMode==='quiz';
-  for(const mode of ['meaning','reality','quiz']){if(!$(mode+'-tab'))continue;$(mode+'-tab').setAttribute('aria-selected',String(explainMode===mode));$(mode+'-tab').tabIndex=explainMode===mode?0:-1}
+  $('meaning-view').hidden=explainMode!=='meaning';if($('reality-view'))$('reality-view').hidden=explainMode!=='reality';$('quiz-view').hidden=false;$('to-quiz').hidden=explainMode==='quiz';
+  for(const mode of ['meaning','reality','quiz']){if(!$(mode+'-tab'))continue;$(mode+'-tab').setAttribute('aria-pressed',String(explainMode===mode))}
 }
 function trainSteps(count){
   for(let i=0;i<count;i++){
@@ -194,6 +208,7 @@ document.addEventListener('click',event=>{
   if(el.dataset.summary!==undefined){overview=+el.dataset.summary;renderControls();renderScene();return}
   if(el.dataset.concept!==undefined){$('calculation-detail').innerHTML='<h3>范围之间是包含关系</h3><p>神经网络属于机器学习方法，机器学习属于 AI 的一部分。AI 还有其他方法；也不是所有机器学习模型都采用神经网络。</p>';return}
   const action=el.dataset.action;
+  if(action==='return-course'){inspectRound=-1;renderControls();renderScene();return}
   if(action==='expand-network'){renderNetworkDialog();$('network-dialog').showModal();return}
   if(action==='tour')overview=(overview+1)%4;
   if(action==='show-ai'){const details=document.querySelector('.concept-details');if(details)details.open=!details.open;else document.querySelector('.ai-nesting')?.classList.toggle('emphasized');return}
@@ -240,7 +255,8 @@ function emitLearningToken(){
   inspectRound=-1;
   const f=forward(model,prefix,temperature);
   const chosen=selectToken(f.probs,{method:samplingMethod,k:samplingK,p:samplingP,seed:samplingSeed,round:prefix.length});
-  const token=ANSWER_TOKENS[chosen];history.push({token,prob:f.probs[chosen],prefixBefore:[...prefix]});
+  f.chosen=chosen;
+  const token=ANSWER_TOKENS[chosen];history.push({token,prob:f.probs[chosen],prefixBefore:[...prefix],model:structuredClone(model),trace:structuredClone(f),temperature,method:samplingMethod});
   if(token==='<结束>'){stopped=true;stopReason='eos'}else prefix.push(token);
   if(prefix.length>=12&&!stopped){stopped=true;stopReason='limit'}
 }
@@ -290,12 +306,12 @@ function setupOriginalShell(){
   $('generate').addEventListener('click',()=>{emitLearningToken();renderControls();renderScene()});
   $('run').addEventListener('click',()=>{for(let i=0;i<13&&!stopped;i++)emitLearningToken();renderControls();renderScene()});
   $('restart-console').addEventListener('click',()=>{prefix=[];history=[];stopped=false;stopReason=null;inspectRound=-1;renderControls();renderScene()});
-  $('temperature').addEventListener('input',e=>{temperature=+e.target.value;inspectRound=-1;renderControls();renderScene()});
-  $('method').addEventListener('change',e=>{samplingMethod=e.target.value;inspectRound=-1;renderScene()});
-  $('threshold').addEventListener('input',e=>{if(samplingMethod==='top-k')samplingK=+e.target.value;else samplingP=+e.target.value;inspectRound=-1;renderScene()});
-  $('seed').addEventListener('change',e=>{samplingSeed=Math.max(0,Math.min(4294967295,Math.trunc(+e.target.value||0)));inspectRound=-1;renderScene()});
+  $('temperature').addEventListener('input',e=>{temperature=+e.target.value;renderControls();renderScene()});
+  $('method').addEventListener('change',e=>{samplingMethod=e.target.value;renderScene()});
+  $('threshold').addEventListener('input',e=>{if(samplingMethod==='top-k')samplingK=+e.target.value;else samplingP=+e.target.value;renderScene()});
+  $('seed').addEventListener('change',e=>{samplingSeed=Math.max(0,Math.min(4294967295,Math.trunc(+e.target.value||0)));renderScene()});
   $('sample-link').addEventListener('click',e=>{e.preventDefault();if(unlocked>=5)go(5)});
-  const replay=i=>{if(i!==-1&&(!Number.isInteger(i)||!history[i]))return;inspectRound=i;renderScene()};
+  const replay=i=>{if(i!==-1&&(!Number.isInteger(i)||!history[i]))return;inspectRound=i;selected={kind:'hidden',i:0};if(i>=0)showOriginalView(false);renderControls();renderScene()};
   $('round').addEventListener('change',e=>replay(+e.target.value));
   $('generated').addEventListener('click',e=>{const b=e.target.closest('[data-replay]');if(b)replay(+b.dataset.replay)});
   const inspector=document.querySelector('.inspector'),home=inspector.parentElement;
