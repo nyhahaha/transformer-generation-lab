@@ -4,7 +4,7 @@ import { modelJSON } from './model-cache.js';
 import { createFlow } from './flow.js';
 import { LESSON_STEPS, prepareQuestion, renderLesson } from './lesson.js';
 import { COMPUTATION_STEPS, renderComputation } from './computation-lesson.js';
-import { renderExplorationQuiz } from './exploration-quiz.runtime.js?v=00a8e5ca8489';
+import { renderExplorationQuiz } from './exploration-quiz.runtime.js?v=046c3979c72b';
 
 const byId = id => document.getElementById(id);
 const localPreview = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
@@ -298,44 +298,47 @@ function sequenceContent(round) {
 }
 
 function renderStage() {
-  renderExplorationQuiz(state.stage);
-  document.querySelector('.stage-card').dataset.stage = state.stage;
-  const round = selectedRound();
-  const lesson = usesIntroLesson();
-  const positions = visiblePositions(round.length);
-  if (!positions.includes(state.row) && positions.length) selectPosition(positions.at(-1));
-  byId('stage-input-context').innerHTML = inputContext(round);
-  const inLayer = state.stage >= 2 && state.stage <= 8;
-  const withHead = state.stage >= 3 && state.stage <= 5;
-  const [title, name, description] = stages[state.stage];
-  byId('stage-intro').innerHTML = `<div class="stage-overline"><span>${pad(state.stage + 1)} / ${name}</span>${lesson ? '' : `<span class="tag">第 ${state.round + 1} 轮</span>`}</div><h3 id="stage-title">${title}</h3><p>${description}</p>`;
-  const lessonFinished = state.lessonStep === stepNames().length;
-  byId('next-hint').textContent = stepNames()[state.lessonStep] ?? (state.stage === 11 ? '继续生成或回看轮次' : stages[Math.min(11, state.stage + 1)][0]);
-  byId('next').textContent = !lessonFinished ? '下一步' : state.stage === 11 ? '开始下一轮' : state.stage === 8 && state.layer < LAYERS - 1 ? `进入第 ${state.layer + 2} 层` : `进入${stages[state.stage + 1][0]}`;
-  const selector = (name, id, options, value, keys = options.map((_, i) => i)) => `<div class="tool-part"><label for="${id}">${name}</label><select id="${id}" class="tiny-button">${options.map((option, i) => `<option value="${keys[i]}"${keys[i] === value ? ' selected' : ''}>${option}</option>`).join('')}</select></div>`;
-  byId('stage-tools').innerHTML = round.logits && inLayer ? `<div class="stage-tools">${selector('解码层', 'layer', Array.from({ length: LAYERS }, (_, i) => `第 ${i + 1} 层`), state.layer)}${withHead ? selector('注意力头', 'head', Array.from({ length: HEADS }, (_, i) => `头 ${i + 1}`), state.head) : ''}${lesson ? '' : selector('正文与回答', 'position', positions.map(positionLabel), state.row, positions)}</div>` : '';
-  if (lesson) {
-    byId('stage-content').innerHTML = renderLesson({ stage: state.stage, step: state.lessonStep, question: QUESTION, lesson: questionLesson, selected: state.lessonToken, rows: state.activations, norms, loading: busy, escape });
-    return;
+  try {
+    document.querySelector('.stage-card').dataset.stage = state.stage;
+    const round = selectedRound();
+    const lesson = usesIntroLesson();
+    const positions = visiblePositions(round.length);
+    if (!positions.includes(state.row) && positions.length) selectPosition(positions.at(-1));
+    byId('stage-input-context').innerHTML = inputContext(round);
+    const inLayer = state.stage >= 2 && state.stage <= 8;
+    const withHead = state.stage >= 3 && state.stage <= 5;
+    const [title, name, description] = stages[state.stage];
+    byId('stage-intro').innerHTML = `<div class="stage-overline"><span>${pad(state.stage + 1)} / ${name}</span>${lesson ? '' : `<span class="tag">第 ${state.round + 1} 轮</span>`}</div><h3 id="stage-title">${title}</h3><p>${description}</p>`;
+    const lessonFinished = state.lessonStep === stepNames().length;
+    byId('next-hint').textContent = stepNames()[state.lessonStep] ?? (state.stage === 11 ? '继续生成或回看轮次' : stages[Math.min(11, state.stage + 1)][0]);
+    byId('next').textContent = !lessonFinished ? '下一步' : state.stage === 11 ? '开始下一轮' : state.stage === 8 && state.layer < LAYERS - 1 ? `进入第 ${state.layer + 2} 层` : `进入${stages[state.stage + 1][0]}`;
+    const selector = (name, id, options, value, keys = options.map((_, i) => i)) => `<div class="tool-part"><label for="${id}">${name}</label><select id="${id}" class="tiny-button">${options.map((option, i) => `<option value="${keys[i]}"${keys[i] === value ? ' selected' : ''}>${option}</option>`).join('')}</select></div>`;
+    byId('stage-tools').innerHTML = round.logits && inLayer ? `<div class="stage-tools">${selector('解码层', 'layer', Array.from({ length: LAYERS }, (_, i) => `第 ${i + 1} 层`), state.layer)}${withHead ? selector('注意力头', 'head', Array.from({ length: HEADS }, (_, i) => `头 ${i + 1}`), state.head) : ''}${lesson ? '' : selector('正文与回答', 'position', positions.map(positionLabel), state.row, positions)}</div>` : '';
+    if (lesson) {
+      byId('stage-content').innerHTML = renderLesson({ stage: state.stage, step: state.lessonStep, question: QUESTION, lesson: questionLesson, selected: state.lessonToken, rows: state.activations, norms, loading: busy, escape });
+      return;
+    }
+    if (!round.logits) {
+      byId('stage-content').innerHTML = `<div class="load-placeholder"><p>${busy ? '正在准备模型和中间值…' : '加载 Qwen2.5 后即可查看本阶段的真实计算。'}</p><button type="button" class="button primary" data-load ${busy ? 'disabled' : ''}>加载 Qwen2.5 ↓</button></div>`;
+      return;
+    }
+    const trace = composeTrace(round);
+    const layer = trace.layers[state.layer];
+    const panels = [
+      null, null, () => normContent(trace, layer.input, layer.rms1, norms.blocks[state.layer].rms1, 'RMSNorm 1'),
+      () => qkv(trace, layer), () => attention(trace, layer), () => weighted(trace, layer), () => combine(trace, layer),
+      () => normContent(trace, layer.residual, layer.rms2, norms.blocks[state.layer].rms2, 'RMSNorm 2'), () => mlp(trace, layer),
+      () => logitContent(trace), () => sampleContent({ ...round, trace }), () => sequenceContent({ ...round, trace }),
+    ];
+    byId('stage-content').innerHTML = renderComputation({
+      stage: state.stage, step: state.lessonStep, trace, layer: state.activations[state.row].layers[state.layer],
+      layerIndex: state.layer, row: state.row, head: state.head, rows: state.activations, norms,
+      round, roundIndex: state.round, promptLength: promptIds.length, decode, escape,
+      tokenById: showToken, tokenName: position => positionLabel(position),
+    }) + '<details class="lesson-details calculation-details"><summary>展开完整矩阵与数值</summary>' + panels[state.stage]() + '</details>' + templateDetails(round);
+  } finally {
+    renderExplorationQuiz(state.stage);
   }
-  if (!round.logits) {
-    byId('stage-content').innerHTML = `<div class="load-placeholder"><p>${busy ? '正在准备模型和中间值…' : '加载 Qwen2.5 后即可查看本阶段的真实计算。'}</p><button type="button" class="button primary" data-load ${busy ? 'disabled' : ''}>加载 Qwen2.5 ↓</button></div>`;
-    return;
-  }
-  const trace = composeTrace(round);
-  const layer = trace.layers[state.layer];
-  const panels = [
-    null, null, () => normContent(trace, layer.input, layer.rms1, norms.blocks[state.layer].rms1, 'RMSNorm 1'),
-    () => qkv(trace, layer), () => attention(trace, layer), () => weighted(trace, layer), () => combine(trace, layer),
-    () => normContent(trace, layer.residual, layer.rms2, norms.blocks[state.layer].rms2, 'RMSNorm 2'), () => mlp(trace, layer),
-    () => logitContent(trace), () => sampleContent({ ...round, trace }), () => sequenceContent({ ...round, trace }),
-  ];
-  byId('stage-content').innerHTML = renderComputation({
-    stage: state.stage, step: state.lessonStep, trace, layer: state.activations[state.row].layers[state.layer],
-    layerIndex: state.layer, row: state.row, head: state.head, rows: state.activations, norms,
-    round, roundIndex: state.round, promptLength: promptIds.length, decode, escape,
-    tokenById: showToken, tokenName: position => positionLabel(position),
-  }) + '<details class="lesson-details calculation-details"><summary>展开完整矩阵与数值</summary>' + panels[state.stage]() + '</details>' + templateDetails(round);
 }
 
 function render() {

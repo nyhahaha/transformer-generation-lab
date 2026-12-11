@@ -375,6 +375,12 @@ html{overflow:hidden}.tree-sticker{width:70px;height:79px;left:auto;right:-13px;
 @media(max-width:650px){.exploration-quiz{margin:6px 12px 14px;padding:13px}.practice-options button{font-size:11px}.exploration-quiz h4{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.quiz-cheer{animation:none}.quiz-sparkles{display:none}}
 
+/* Practice stays inside the original explanatory note, beside the illustration. */
+.substep-explain .exploration-quiz{margin:15px 0 0;padding:12px 0 0;background:transparent;border:0;border-top:1px dashed #ccb68180;border-radius:0;box-shadow:none}
+.substep-explain .exploration-quiz h4{font-size:11px;margin:8px 0;line-height:1.9}
+.substep-explain .practice-options button{font-size:11px;padding:7px;line-height:1.7}
+.substep-explain .exploration-quiz-heading{font-size:10px;gap:2px;line-height:1.8}
+
 /* Scroll the complete central paper, with the surrounding workbench stationary. */
 html,html.course-page{height:100%;overflow:hidden;scrollbar-gutter:auto}
 body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
@@ -392,6 +398,11 @@ body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
 #settings-dialog .inspector{height:auto;max-height:none;margin-top:0;padding-top:12px;overflow:visible}
 @media(min-width:1001px) and (max-height:850px){.inspector{--inspector-inset:15px}}
 @media(max-width:650px){.app-shell,.course-shell .app-shell{height:calc(100dvh - 94px);min-height:0}.workspace-panel,.course-shell .workspace-panel{height:auto;flex:1 1 0;min-height:0}.stage-sidebar{overflow:visible;max-height:none}}
+
+/* An open-ended reader, without a visible bottom rim or gap beneath the paper. */
+.workspace-panel,.course-shell .workspace-panel{height:var(--reader-height,100%);border-bottom-width:0;border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:3px 0 0 #d2bf9552;flex:0 0 var(--reader-height,100%);z-index:1}
+.workspace-scroll{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.stage-card,.course-shell .stage-card,.stage-footer{border-bottom-left-radius:0;border-bottom-right-radius:0}
 </style></head>
 <body><a class="skip" href="#lab">跳到实验区</a>
 <header class="top"><div class="top-inner"><a href="#lab" class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>Transformer<span class="brand-sub">圣诞生成工坊</span></span></a><nav class="experience-nav" aria-label="学习模式"><a class="mode-link" data-mode="course" href="./course.html"><span aria-hidden="true">01</span>初步探索</a><a class="mode-link" data-mode="explore" href="#" aria-current="page"><span aria-hidden="true">02</span>真实大模型沉浸探索</a></nav><div class="top-meta"><span class="holiday-pill">✶ 圣诞皮肤已上线</span><button class="about-button" id="about-open" type="button">关于实验 <span aria-hidden="true">↗</span></button></div></div></header>
@@ -460,4 +471,4 @@ body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
           </section>
         <section class="tip-card"><span>开始探索</span><p>无需加载权重，即可体验文本分词。加载模型后，继续查看真实计算。</p><div><i></i> 数据在浏览器本地计算</div></section></aside></section><div class="workspace-status"><span>Qwen2.5-0.5B-Instruct <b>·</b> 交互式模型探索</span><span>愿你的好奇心，像圣诞灯一样亮着 ✧</span></div></main>
 <dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-heading"><h2 id="about-title">关于这个实验</h2><button type="button" id="about-close" class="button quiet" aria-label="关闭关于实验">✕</button></div><div class="footer-inner"><div><strong>关于本实验</strong><p>数值来自浏览器实际运行的 Qwen2.5-0.5B-Instruct（24 层、14 个查询头、2 个 KV 头、896 维）。模型取自阿里云开源的预训练权重，线性层与词嵌入按行做 INT8 量化；归一化与偏差保留 FP32。输入固定为「你叫什么名字」，套用聊天模板后逐 token 生成回答。</p></div><div class="sources"><a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct" target="_blank" rel="noopener">Qwen2.5 权重与分词器 ↗</a><a href="https://arxiv.org/abs/2408.04619" target="_blank" rel="noopener">Transformer Explainer 论文 ↗</a></div></div></dialog>
-<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><h2 id="settings-title">生成与采样</h2><button type="button" class="button quiet" id="settings-close" aria-label="关闭生成设置">✕</button></div><div id="settings-slot"></div></dialog><script type="module" src="./workspace.js?v=bc223aeb70d7"></script><script type="module" src="./app.runtime.js?v=738a04ae6592"></script></body></html>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><h2 id="settings-title">生成与采样</h2><button type="button" class="button quiet" id="settings-close" aria-label="关闭生成设置">✕</button></div><div id="settings-slot"></div></dialog><script type="module" src="./workspace.js?v=bc223aeb70d7"></script><script type="module" src="./app.runtime.js?v=f6c7c7e3763b"></script><script type="module" src="./reader-layout.js?v=1f5772ede4d1"></script></body></html>

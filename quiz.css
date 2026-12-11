@@ -19,3 +19,9 @@
 @media(max-width:1200px){.exploration-quiz{margin-inline:16px}}
 @media(max-width:650px){.exploration-quiz{margin:6px 12px 14px;padding:13px}.practice-options button{font-size:11px}.exploration-quiz h4{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.quiz-cheer{animation:none}.quiz-sparkles{display:none}}
+
+/* Practice stays inside the original explanatory note, beside the illustration. */
+.substep-explain .exploration-quiz{margin:15px 0 0;padding:12px 0 0;background:transparent;border:0;border-top:1px dashed #ccb68180;border-radius:0;box-shadow:none}
+.substep-explain .exploration-quiz h4{font-size:11px;margin:8px 0;line-height:1.9}
+.substep-explain .practice-options button{font-size:11px;padding:7px;line-height:1.7}
+.substep-explain .exploration-quiz-heading{font-size:10px;gap:2px;line-height:1.8}
