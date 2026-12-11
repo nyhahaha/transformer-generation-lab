@@ -12,6 +12,14 @@ let trainingSteps=0, learningRate=1.5, lossHistory=[{step:0,loss:gradients(train
 let view='experiment', explainMode='meaning';
 let samplingMethod='greedy',samplingK=3,samplingP=.8,samplingSeed=42,inspectRound=-1,globalView=false;
 let stopReason=null;
+const encouragements=['Good!','Perfect!','Amazing!','Unbelievable!'];
+let encouragementCount=0;
+function clearCelebration(){const box=$('quiz-celebration');box.hidden=true;box.replaceChildren()}
+function celebrateAnswer(){
+  const box=$('quiz-celebration'),word=encouragements[encouragementCount++%encouragements.length];
+  box.innerHTML=`<strong class="quiz-cheer">${word}</strong><span class="quiz-sparkles" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i style="--spark:${i}">✦</i>`).join('')}</span>`;
+  box.hidden=false;
+}
 try{
   const saved=JSON.parse(localStorage.getItem('ai-learning-v1')||'null');
   if(saved?.passed) passed=new Set(saved.passed.filter(i=>Number.isInteger(i)&&i>=0&&i<LESSONS.length));
@@ -34,6 +42,7 @@ function renderNav(){
   if(nav.scrollWidth>nav.clientWidth&&active)nav.scrollLeft=Math.max(0,active.offsetLeft-nav.clientWidth/2+active.clientWidth/2);
 }
 function renderQuiz(){
+  clearCelebration();
   const l=LESSONS[lesson];$('quiz-title').textContent=l.question;
   $('quiz-options').innerHTML=l.options.map((o,i)=>`<button type="button" data-answer="${i}" ${passed.has(lesson)&&i===l.answer?'class="correct" aria-pressed="true"':'aria-pressed="false"'}><span>${String.fromCharCode(65+i)}</span>${esc(o)}</button>`).join('');
   $('quiz-feedback').textContent=passed.has(lesson)?`已理解。${l.reason}`:'';
@@ -175,8 +184,8 @@ document.addEventListener('click',event=>{
   if(el.dataset.lesson!==undefined){go(+el.dataset.lesson);return}
   if(el.dataset.answer!==undefined){
     const answer=+el.dataset.answer,l=LESSONS[lesson];
-    if(answer===l.answer){passed.add(lesson);unlocked=Math.max(unlocked,Math.min(LESSONS.length-1,lesson+1));persist();renderQuiz();renderNav()}
-    else{$('quiz-feedback').textContent=`再看一眼。${l.reason}`;$('quiz-feedback').className='retry';el.classList.add('incorrect');el.setAttribute('aria-pressed','true')}
+    if(answer===l.answer){passed.add(lesson);unlocked=Math.max(unlocked,Math.min(LESSONS.length-1,lesson+1));persist();renderQuiz();renderNav();celebrateAnswer()}
+    else{clearCelebration();$('quiz-feedback').textContent=`再看一眼。${l.reason}`;$('quiz-feedback').className='retry';el.classList.add('incorrect');el.setAttribute('aria-pressed','true')}
     return;
   }
   if(el.dataset.node){const [kind,i]=el.dataset.node.split('-');selected={kind,i:+i};if($('selected-calculation')&&!el.closest('#overview-panel')&&!el.closest('#network-dialog'))$('selected-calculation').open=true;renderScene();return}
