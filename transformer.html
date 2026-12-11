@@ -353,6 +353,10 @@ html{overflow:hidden}.tree-sticker{width:70px;height:79px;left:auto;right:-13px;
 
 @media(min-width:651px) and (max-width:900px){.top .brand-sub{display:none}}
 
+/* Keep the model-loading link clear of the gingerbread sticker's overlap. */
+.model-bar #load-model{position:relative;z-index:6}
+@media(min-width:1001px){.model-bar #load-model{margin-right:104px;flex-shrink:0}}
+
 /* Small practice papers share the Christmas palette in both exploration modes. */
 .question-pagination{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
 .question-pagination .button{min-height:29px;font-size:10px;padding:4px 9px;white-space:normal}
