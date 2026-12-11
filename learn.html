@@ -10,7 +10,7 @@
           <label class="flow-sampling">采样策略<select id="method"><option value="greedy">贪心</option><option value="top-k">Top-k</option><option value="top-p">Top-p</option></select></label>
           <button type="button" id="generate" class="button primary">生成 1 个 token</button></div><span class="toolbar-note">调整采样，观察生成如何改变</span></div>
       <div class="model-bar" aria-label="模型加载">
-        <div class="model-information"><strong id="model-title">教学神经网络 · 3 → 6 → 5</strong><p id="model-message" aria-live="polite">只追踪「你叫什么名字」这条问答。每关都解释计算与实际含义，无需下载权重。</p>
+        <div class="model-information"><strong id="model-title">教学神经网络 · 3 → 6 → 5</strong>
           <progress id="model-progress" hidden max="1" value="0" aria-label="模型加载进度"></progress>
         </div>
         <button type="button" class="button quiet" id="load-model">真实 Qwen 实验</button>
