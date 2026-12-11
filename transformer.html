@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#193d35"><meta name="description" content="在一个工作台里，逐步探索 Qwen2.5 从文字到回答的生成过程。"><title>Transformer · 圣诞生成工坊</title><style>:root{color-scheme:light;--ink:#182a30;--muted:#52666b;--line:#dae3df;--paper:#f2f5f2;--white:#fff;--green:#0e6655;--accent:#90e8c5;--mono:'IBM Plex Mono',Consolas,monospace;--sans:Inter,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif}
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#193d35"><meta name="description" content="在一个工作台里，逐步探索 Qwen2.5 从文字到回答的生成过程。"><title>真实大模型沉浸探索 · Qwen 圣诞生成工坊</title><style>:root{color-scheme:light;--ink:#182a30;--muted:#52666b;--line:#dae3df;--paper:#f2f5f2;--white:#fff;--green:#0e6655;--accent:#90e8c5;--mono:'IBM Plex Mono',Consolas,monospace;--sans:Inter,'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif}
 *,*::before,*::after{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 var(--sans)} a{color:inherit;text-decoration:none} button,input,select{font:inherit} button{cursor:pointer} button:disabled{cursor:default} button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #126e5c;outline-offset:3px} .skip{position:fixed;left:1rem;top:-5rem;background:white;padding:.7rem;z-index:10}.skip:focus{top:1rem}.shell{width:min(1432px,calc(100% - 96px));margin-inline:auto}
 .top{background:#fcfdfb;border-bottom:1px solid #d6e1db}.top-inner{height:66px;display:flex;align-items:center;justify-content:space-between}.brand,.top nav{display:flex;align-items:center;gap:12px}.brand{font-size:18px;letter-spacing:-.025em;font-weight:800}.brand-sub{font-size:13px;font-weight:650;letter-spacing:.02em;padding-left:12px;border-left:1px solid #cfdbd4}.top nav{gap:22px;color:#4a6060;font-size:13px;font-weight:650}.top nav a{padding:7px 12px;border-radius:7px}.top nav a:hover,.nav-active{background:#edf4ee;color:#175e50}
 .lab{padding:29px 0 48px;scroll-margin-top:14px}.lab-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}.lab-heading h2{font-size:25px;line-height:1.25;margin:0 0 5px;letter-spacing:-.035em}.lab-heading p{margin:0;color:var(--muted);font-size:13px}.button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:36px;padding:6px 11px;border:1px solid transparent;border-radius:7px;font-weight:650;font-size:12px;white-space:nowrap;transition:background .16s,border-color .16s}.quiet{background:#fff;border-color:#d7e2db;color:#29423f}.quiet:hover:not(:disabled){background:#edf5ee;border-color:#9cbfb0}.primary{background:#145e50;color:#fff}.primary:hover:not(:disabled){background:#0b4b3d}.button:disabled{opacity:.48}.prompt-bar{border:1px solid #d7e4db;background:#e7efe8;border-radius:11px;display:flex;align-items:center;justify-content:space-between;padding:11px 15px;gap:12px;margin-bottom:15px}.prompt-text{display:flex;align-items:center;gap:11px}.prompt-icon{font:700 19px/1 var(--mono);display:grid;place-items:center;color:#146454;background:#d1e7d9;width:36px;height:36px;border-radius:7px}.prompt-text small,.prompt-text strong{display:block}.prompt-text small{font-size:11px;color:#48655d}.prompt-text strong{font-size:15px;letter-spacing:.09em}.prompt-meta{display:flex;gap:7px;flex-wrap:wrap;justify-content:end}.prompt-meta span,.tag{font-size:11px;color:#375d51;padding:4px 8px;border:1px solid #c8dacf;background:#f4f9f4;border-radius:5px;white-space:nowrap}
@@ -338,9 +338,63 @@ html{overflow:hidden}.tree-sticker{width:70px;height:79px;left:auto;right:-13px;
 @media(max-width:1000px){.toolbar-garland{height:40px;bottom:-14px}.experiment-toolbar{padding-bottom:17px;margin-bottom:5px}}
 @media(max-width:650px){.experiment-toolbar{padding-bottom:18px;margin-bottom:7px}.toolbar-garland{inset:auto -5px -15px;height:35px}.holly-ribbon-border{object-fit:fill}}
 @media(min-width:1001px) and (max-height:850px){.inspector{gap:13px;padding-top:15px}.console{padding:12px}.console-heading{margin-top:7px;margin-bottom:10px}.console-label{margin-bottom:6px}.generated{min-height:50px;padding:8px}.generate-actions{margin-top:8px}.generate-actions .button{min-height:29px}.round-controls{margin-top:8px}.settings{padding:12px 8px}.settings h3{margin-bottom:9px}.seed-control{margin-top:8px}.inspect-link{padding-top:8px;margin-top:9px}.gift-sticker{display:none}.tree-sticker{width:55px;height:62px;right:-10px;bottom:-7px}.substep-anim{padding:9px 10px}.subscene{gap:6px}.substep-anim .id-summary{padding:7px;gap:4px}}
+
+/* Two visible destinations, shared by the course and the real-model lab. */
+.top{position:sticky;top:0;z-index:30}
+.top-inner{gap:20px}
+.top .experience-nav{display:flex;align-items:center;gap:4px;margin-left:auto;padding:4px;border:1px solid #decfaf;border-radius:7px 15px 7px 12px;background:#f2e9d5;font-size:12px;flex-shrink:0}
+.top .experience-nav a[data-mode]{display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 13px;border-radius:4px 10px 4px 8px;color:#907a56;font-weight:500;white-space:nowrap;text-decoration:none;line-height:1.4}
+.top .experience-nav .mode-link>span{font:9px var(--mono);opacity:.65}
+.top .experience-nav a[aria-current=page]{background:#9b5043;color:#fff5dc;box-shadow:1px 2px 0 #70453422}
+.top .experience-nav a:hover{background:#e9dcc0;color:#784e3c}.top .experience-nav a[aria-current=page]:hover{background:#8b453b;color:#fff5dc}
+.top-meta{gap:18px}.workbench{scroll-margin-top:76px}
+@media(max-width:1000px) and (min-width:651px){.top-inner{gap:12px}.top .experience-nav a[data-mode]{padding-inline:9px}.top-meta .holiday-pill{display:none}.top .experience-nav .mode-link>span{display:none}}
+@media(max-width:650px){.top{height:94px}.top-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px 40px;column-gap:8px;row-gap:0}.top .brand{grid-row:1;grid-column:1;min-width:0}.top-meta{grid-row:1;grid-column:2}.top .experience-nav{grid-row:2;grid-column:1/-1;width:100%;margin:0;padding:3px;gap:4px;font-size:12px}.top .experience-nav a[data-mode]{flex:1;padding:6px 8px}.top .experience-nav .mode-link>span{display:inline}.app-shell{height:calc(100dvh - 94px)}.workbench{scroll-margin-top:108px}}
+
+@media(min-width:651px) and (max-width:900px){.top .brand-sub{display:none}}
+
+/* Small practice papers share the Christmas palette in both exploration modes. */
+.question-pagination{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.question-pagination .button{min-height:29px;font-size:10px;padding:4px 9px;white-space:normal}
+.exploration-quiz{margin:6px 24px 20px;padding:17px 19px;background:#f5e7ba;border-radius:3px 17px 9px 14px;box-shadow:2px 4px 0 #c4aa6740;color:#8d7046}
+.exploration-quiz-heading{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:10px;color:#a08049;line-height:1.8}
+.exploration-quiz h4{font-size:13px;font-weight:500;line-height:1.9;margin:10px 0}
+.practice-options{display:grid;gap:8px}
+.practice-options button{display:flex;align-items:flex-start;gap:8px;text-align:left;font-size:12px;line-height:1.8;padding:9px 11px;border:1px solid #ddcba0;background:#fff6dd;color:#927344;border-radius:4px 9px 4px 8px;white-space:normal;overflow-wrap:anywhere}
+.practice-options button>span{font:10px/2 var(--mono);color:#b19461}
+.practice-options .correct{background:#eaf0dc;border-color:#becba2;color:#617a4d}.practice-options .incorrect{background:#f5dfcf;border-color:#d6ae8c}
+.practice-feedback{font-size:11px;line-height:1.9;overflow-wrap:anywhere}.practice-feedback.good{color:#69814e}.practice-feedback.retry{color:#a46b4a}
+.quiz-celebration{position:relative;display:grid;place-items:center;min-height:58px;margin-top:12px;padding:8px 3px;isolation:isolate}
+.quiz-cheer{position:relative;z-index:1;display:inline-block;max-width:100%;padding:6px 10px;color:#985343;background:#fff7df;border:1px solid #d9c599;border-radius:5px 13px 6px 10px;box-shadow:2px 3px 0 #ad936428;font:italic 700 clamp(16px,1.5vw,22px)/1.25 Georgia,serif;animation:quiz-cheer-pop .65s cubic-bezier(.18,.8,.3,1.2) both}
+.quiz-sparkles{position:absolute;inset:0;pointer-events:none;z-index:2}
+.quiz-sparkles i{position:absolute;left:calc(8% + var(--spark)*14%);top:60%;color:#bb9852;font-style:normal;font-size:14px;opacity:0;animation:quiz-star-rise 1s ease-out both;animation-delay:calc(var(--spark)*45ms)}
+.quiz-sparkles i:nth-child(3n){color:#668465}.quiz-sparkles i:nth-child(3n + 1){color:#ab6555}
+@keyframes quiz-cheer-pop{0%{opacity:0;transform:translateY(9px) rotate(-6deg) scale(.75)}60%{opacity:1;transform:translateY(-3px) rotate(2deg) scale(1.06)}100%{opacity:1;transform:translateY(0) rotate(-2deg) scale(1)}}
+@keyframes quiz-star-rise{0%{opacity:0;transform:translateY(0) rotate(0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translateY(-42px) rotate(85deg) scale(1.15)}}
+@media(max-width:1200px){.exploration-quiz{margin-inline:16px}}
+@media(max-width:650px){.exploration-quiz{margin:6px 12px 14px;padding:13px}.practice-options button{font-size:11px}.exploration-quiz h4{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.quiz-cheer{animation:none}.quiz-sparkles{display:none}}
+
+/* Scroll the complete central paper, with the surrounding workbench stationary. */
+html,html.course-page{height:100%;overflow:hidden;scrollbar-gutter:auto}
+body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
+.app-shell,.course-shell .app-shell{height:calc(100dvh - 60px);min-height:0}
+.workbench,.course-shell .workbench{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+.workspace-panel,.course-shell .workspace-panel{min-height:0;height:100%;display:flex;overflow:visible}
+.workspace-scroll{min-height:0;flex:1;width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;border-radius:inherit;scrollbar-gutter:stable}
+.workspace-scroll:focus-visible{outline:2px solid #b39058;outline-offset:3px}
+#lesson-panel,.course-shell #lesson-panel,.stage-card,.course-shell .stage-card{display:block;flex:none;height:auto;min-height:0;overflow:visible}
+.stage-content,.course-shell .stage-content,#overview-panel,.course-shell #overview-panel{height:auto;min-height:0;max-height:none;flex:none;overflow:visible;scrollbar-gutter:auto;overscroll-behavior:auto}
+.stage-footer{position:static;inset:auto}
+.stage-sidebar{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.inspector{--inspector-inset:20px;min-height:0;height:calc(100% + 64px);margin-top:-64px;padding-top:calc(var(--inspector-inset) + 64px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;align-self:start}
+.inspector>*{flex-shrink:0}
+#settings-dialog .inspector{height:auto;max-height:none;margin-top:0;padding-top:12px;overflow:visible}
+@media(min-width:1001px) and (max-height:850px){.inspector{--inspector-inset:15px}}
+@media(max-width:650px){.app-shell,.course-shell .app-shell{height:calc(100dvh - 94px);min-height:0}.workspace-panel,.course-shell .workspace-panel{height:auto;flex:1 1 0;min-height:0}.stage-sidebar{overflow:visible;max-height:none}}
 </style></head>
 <body><a class="skip" href="#lab">跳到实验区</a>
-<header class="top"><div class="top-inner"><a href="#lab" class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>Transformer<span class="brand-sub">圣诞生成工坊</span></span></a><div class="top-meta"><a class="course-return" href="./course.html">从零看懂 AI</a><span class="holiday-pill">✶ 圣诞皮肤已上线</span><button class="about-button" id="about-open" type="button">关于实验 <span aria-hidden="true">↗</span></button></div></div></header>
+<header class="top"><div class="top-inner"><a href="#lab" class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>Transformer<span class="brand-sub">圣诞生成工坊</span></span></a><nav class="experience-nav" aria-label="学习模式"><a class="mode-link" data-mode="course" href="./course.html"><span aria-hidden="true">01</span>初步探索</a><a class="mode-link" data-mode="explore" href="#" aria-current="page"><span aria-hidden="true">02</span>真实大模型沉浸探索</a></nav><div class="top-meta"><span class="holiday-pill">✶ 圣诞皮肤已上线</span><button class="about-button" id="about-open" type="button">关于实验 <span aria-hidden="true">↗</span></button></div></div></header>
 <main id="top" class="app-shell">
 <section class="workspace-heading"><div><div class="eyebrow">12 月限定 <span>✧</span> 一份关于语言的礼物</div><h1>拆开一个 <em>Transformer</em><span class="heading-dot"> ✶</span></h1><p>从「你叫什么名字」开始，跟着 token 走完一次生成。</p></div><div class="holiday-art" aria-hidden="true"><span class="christmas-note">Merry little<br><em>tokens!</em></span><img class="sticker snowman-sticker" src="./assets/snowman.svg" alt=""><span class="postmark">DEC<br><b>25</b></span></div></section>
 <div class="experiment-toolbar"><div class="toolbar-garland" aria-hidden="true"><picture class="holly-ribbon-border"><source media="(max-width: 650px)" srcset="./assets/holly-ribbon-border-mobile.svg"><img src="./assets/holly-ribbon-border.svg" alt=""></picture></div><div class="flow-toolbar">
@@ -357,16 +411,16 @@ html{overflow:hidden}.tree-sticker{width:70px;height:79px;left:auto;right:-13px;
 
 <section id="lab" class="workbench" aria-label="交互实验工作台">
         <aside class="stage-sidebar" aria-label="推理流程">
-          <div class="sidebar-label">圣诞探索路线</div><div class="side-heading"><strong>推理流程</strong><span id="step-count">01 / 12</span></div>
+          <div class="sidebar-label">真实千问 · 沉浸探索</div><div class="side-heading"><strong>推理流程</strong><span id="step-count">01 / 12</span></div>
           <nav id="stage-nav" aria-label="推理步骤"></nav><img class="sticker tree-sticker" src="./assets/tree.svg" alt="" aria-hidden="true"><div class="sidebar-foot"><span class="orbit-mark">✳</span><p>一个问题，<br>看见生成的每一步。</p><small>24 层 · 14 个查询头 · 896 维</small></div>
         </aside>
-<section class="workspace-panel"><span class="paper-tape" aria-hidden="true"></span><div class="view-bar"><div class="view-tabs" role="tablist" aria-label="展示方式"><button type="button" id="lesson-tab" role="tab" aria-selected="true" aria-controls="lesson-panel" tabindex="0">逐步探索</button><button type="button" id="overview-tab" role="tab" aria-selected="false" aria-controls="overview-panel" tabindex="-1">全局推理图</button></div><span id="prompt-count" class="token-count">Qwen BPE</span><button type="button" id="settings-open" class="settings-open">生成设置</button><button type="button" id="reset" class="reset-button">↺ <span>重置</span></button></div>
+<section class="workspace-panel"><span class="paper-tape" aria-hidden="true"></span><div class="workspace-scroll" tabindex="0" role="region" aria-label="中间学习内容，可上下滚动"><div class="view-bar"><div class="view-tabs" role="tablist" aria-label="展示方式"><button type="button" id="lesson-tab" role="tab" aria-selected="true" aria-controls="lesson-panel" tabindex="0">逐步探索</button><button type="button" id="overview-tab" role="tab" aria-selected="false" aria-controls="overview-panel" tabindex="-1">全局推理图</button></div><span id="prompt-count" class="token-count">Qwen BPE</span><button type="button" id="settings-open" class="settings-open">生成设置</button><button type="button" id="reset" class="reset-button">↺ <span>重置</span></button></div>
 <div id="lesson-panel" role="tabpanel" aria-labelledby="lesson-tab">        <article class="stage-card" aria-labelledby="stage-title">
           <div class="stage-intro" id="stage-intro"></div>
           <div id="stage-input-context"></div>
           <div id="stage-tools"></div>
           <div class="stage-content" id="stage-content"></div>
-          <div class="stage-footer"><div class="next-cue"><span>接下来</span><strong id="next-hint" aria-live="polite">UTF-8 编码</strong></div><div class="step-actions"><button type="button" class="button quiet" id="previous"><span aria-hidden="true">←</span> 上一步</button><button type="button" class="button primary" id="next">下一步 <span aria-hidden="true">→</span></button></div></div>
+          <section id="exploration-quiz" class="exploration-quiz" role="region" aria-labelledby="exploration-quiz-title"></section><div class="stage-footer"><div class="next-cue"><span>接下来</span><strong id="next-hint" aria-live="polite">UTF-8 编码</strong></div><div class="step-actions"><button type="button" class="button quiet" id="previous"><span aria-hidden="true">←</span> 上一步</button><button type="button" class="button primary" id="next">下一步 <span aria-hidden="true">→</span></button></div></div>
         </article></div>
 <div id="overview-panel" role="tabpanel" aria-labelledby="overview-tab" hidden><div class="overview-heading"><span class="eyebrow">把整条生成路线展开</span><h2>沿着 token 的路径</h2><p>点击图中的阶段，直接进入对应的计算步骤。</p></div>      <div class="flow-frame">
         <div class="flow-controls">
@@ -385,7 +439,7 @@ html{overflow:hidden}.tree-sticker{width:70px;height:79px;left:auto;right:-13px;
         </div>
         <div class="flow-caption"><div class="flow-legend"><span class="query">Q 查询</span><span class="key">K 键</span><span class="value">V 值</span><span class="masked-key">因果遮罩</span></div><p id="flow-insight" aria-live="polite"></p></div>
       </div>
-<button type="button" class="button quiet return-lesson" id="return-lesson">← 返回逐步探索</button></div></section>
+<button type="button" class="button quiet return-lesson" id="return-lesson">← 返回逐步探索</button></div></div></section>
         <aside class="inspector" aria-label="生成控制台">
           <section class="console"><img class="sticker ginger-sticker" src="./assets/gingerbread.svg" alt="" aria-hidden="true"><span class="panel-kicker">给你的一份回答</span>
             <div class="console-heading"><span class="status-dot"></span><h3>生成控制台</h3></div>
@@ -406,4 +460,4 @@ html{overflow:hidden}.tree-sticker{width:70px;height:79px;left:auto;right:-13px;
           </section>
         <section class="tip-card"><span>开始探索</span><p>无需加载权重，即可体验文本分词。加载模型后，继续查看真实计算。</p><div><i></i> 数据在浏览器本地计算</div></section></aside></section><div class="workspace-status"><span>Qwen2.5-0.5B-Instruct <b>·</b> 交互式模型探索</span><span>愿你的好奇心，像圣诞灯一样亮着 ✧</span></div></main>
 <dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-heading"><h2 id="about-title">关于这个实验</h2><button type="button" id="about-close" class="button quiet" aria-label="关闭关于实验">✕</button></div><div class="footer-inner"><div><strong>关于本实验</strong><p>数值来自浏览器实际运行的 Qwen2.5-0.5B-Instruct（24 层、14 个查询头、2 个 KV 头、896 维）。模型取自阿里云开源的预训练权重，线性层与词嵌入按行做 INT8 量化；归一化与偏差保留 FP32。输入固定为「你叫什么名字」，套用聊天模板后逐 token 生成回答。</p></div><div class="sources"><a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct" target="_blank" rel="noopener">Qwen2.5 权重与分词器 ↗</a><a href="https://arxiv.org/abs/2408.04619" target="_blank" rel="noopener">Transformer Explainer 论文 ↗</a></div></div></dialog>
-<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><h2 id="settings-title">生成与采样</h2><button type="button" class="button quiet" id="settings-close" aria-label="关闭生成设置">✕</button></div><div id="settings-slot"></div></dialog><script type="module" src="./workspace.js"></script><script type="module" src="./app.js"></script></body></html>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><h2 id="settings-title">生成与采样</h2><button type="button" class="button quiet" id="settings-close" aria-label="关闭生成设置">✕</button></div><div id="settings-slot"></div></dialog><script type="module" src="./workspace.js?v=bc223aeb70d7"></script><script type="module" src="./app.runtime.js?v=738a04ae6592"></script></body></html>

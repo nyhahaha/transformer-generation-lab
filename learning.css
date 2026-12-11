@@ -42,3 +42,5 @@ html.course-page{height:auto;min-height:100%;overflow-x:clip;overflow-y:auto;scr
 .course-shell .round-scene-title{font-size:13px;color:#8e6b45;margin:0 0 12px;line-height:1.7}
 .course-shell .round-output{padding:12px;margin-top:10px;border:1px solid #dacba7;border-radius:5px 12px 5px 9px;background:#edf0df;color:#6f8057}
 .course-shell .round-output small{display:block;font-size:11px;line-height:1.8}.course-shell .round-output strong{display:inline-block;font-size:24px;font-weight:500;margin:6px 14px 4px 0}.course-shell .round-output>span{font-size:11px}.course-shell .round-output p{font-size:11px;line-height:1.9;margin:5px 0 0}.course-shell .round-scene .vector-ribbon{margin-bottom:12px}.course-shell .round-scene>.network-diagram{height:260px}
+
+@media(max-width:650px){.course-shell .app-shell{min-height:calc(100dvh - 94px)}}

@@ -1,0 +1,17 @@
+/* Scroll the complete central paper, with the surrounding workbench stationary. */
+html,html.course-page{height:100%;overflow:hidden;scrollbar-gutter:auto}
+body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
+.app-shell,.course-shell .app-shell{height:calc(100dvh - 60px);min-height:0}
+.workbench,.course-shell .workbench{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+.workspace-panel,.course-shell .workspace-panel{min-height:0;height:100%;display:flex;overflow:visible}
+.workspace-scroll{min-height:0;flex:1;width:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;border-radius:inherit;scrollbar-gutter:stable}
+.workspace-scroll:focus-visible{outline:2px solid #b39058;outline-offset:3px}
+#lesson-panel,.course-shell #lesson-panel,.stage-card,.course-shell .stage-card{display:block;flex:none;height:auto;min-height:0;overflow:visible}
+.stage-content,.course-shell .stage-content,#overview-panel,.course-shell #overview-panel{height:auto;min-height:0;max-height:none;flex:none;overflow:visible;scrollbar-gutter:auto;overscroll-behavior:auto}
+.stage-footer{position:static;inset:auto}
+.stage-sidebar{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.inspector{--inspector-inset:20px;min-height:0;height:calc(100% + 64px);margin-top:-64px;padding-top:calc(var(--inspector-inset) + 64px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;align-self:start}
+.inspector>*{flex-shrink:0}
+#settings-dialog .inspector{height:auto;max-height:none;margin-top:0;padding-top:12px;overflow:visible}
+@media(min-width:1001px) and (max-height:850px){.inspector{--inspector-inset:15px}}
+@media(max-width:650px){.app-shell,.course-shell .app-shell{height:calc(100dvh - 94px);min-height:0}.workspace-panel,.course-shell .workspace-panel{height:auto;flex:1 1 0;min-height:0}.stage-sidebar{overflow:visible;max-height:none}}

@@ -8,6 +8,7 @@ function showView(overview, focus = false) {
   });
   get('lesson-panel').hidden = overview;
   get('overview-panel').hidden = !overview;
+  document.querySelector('.workspace-scroll').scrollTop = 0;
   if (focus) tabs[Number(overview)].focus({ preventScroll: true });
   window.dispatchEvent(new Event('resize'));
 }

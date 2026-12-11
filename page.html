@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#193d35"><meta name="description" content="在一个工作台里，逐步探索 Qwen2.5 从文字到回答的生成过程。"><title>Transformer · 圣诞生成工坊</title><style>/* INLINE_STYLE */</style></head>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#193d35"><meta name="description" content="在一个工作台里，逐步探索 Qwen2.5 从文字到回答的生成过程。"><title>真实大模型沉浸探索 · Qwen 圣诞生成工坊</title><style>/* INLINE_STYLE */</style></head>
 <body><a class="skip" href="#lab">跳到实验区</a>
-<header class="top"><div class="top-inner"><a href="#lab" class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>Transformer<span class="brand-sub">圣诞生成工坊</span></span></a><div class="top-meta"><a class="course-return" href="./course.html">从零看懂 AI</a><span class="holiday-pill">✶ 圣诞皮肤已上线</span><button class="about-button" id="about-open" type="button">关于实验 <span aria-hidden="true">↗</span></button></div></div></header>
+<header class="top"><div class="top-inner"><a href="#lab" class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>Transformer<span class="brand-sub">圣诞生成工坊</span></span></a><nav class="experience-nav" aria-label="学习模式"><a class="mode-link" data-mode="course" href="./course.html"><span aria-hidden="true">01</span>初步探索</a><a class="mode-link" data-mode="explore" href="#" aria-current="page"><span aria-hidden="true">02</span>真实大模型沉浸探索</a></nav><div class="top-meta"><span class="holiday-pill">✶ 圣诞皮肤已上线</span><button class="about-button" id="about-open" type="button">关于实验 <span aria-hidden="true">↗</span></button></div></div></header>
 <main id="top" class="app-shell">
 <section class="workspace-heading"><div><div class="eyebrow">12 月限定 <span>✧</span> 一份关于语言的礼物</div><h1>拆开一个 <em>Transformer</em><span class="heading-dot"> ✶</span></h1><p>从「你叫什么名字」开始，跟着 token 走完一次生成。</p></div><div class="holiday-art" aria-hidden="true"><span class="christmas-note">Merry little<br><em>tokens!</em></span><img class="sticker snowman-sticker" src="./assets/snowman.svg" alt=""><span class="postmark">DEC<br><b>25</b></span></div></section>
 <div class="experiment-toolbar"><div class="toolbar-garland" aria-hidden="true"><picture class="holly-ribbon-border"><source media="(max-width: 650px)" srcset="./assets/holly-ribbon-border-mobile.svg"><img src="./assets/holly-ribbon-border.svg" alt=""></picture></div><div class="flow-toolbar">
@@ -18,16 +18,16 @@
 
 <section id="lab" class="workbench" aria-label="交互实验工作台">
         <aside class="stage-sidebar" aria-label="推理流程">
-          <div class="sidebar-label">圣诞探索路线</div><div class="side-heading"><strong>推理流程</strong><span id="step-count">01 / 12</span></div>
+          <div class="sidebar-label">真实千问 · 沉浸探索</div><div class="side-heading"><strong>推理流程</strong><span id="step-count">01 / 12</span></div>
           <nav id="stage-nav" aria-label="推理步骤"></nav><img class="sticker tree-sticker" src="./assets/tree.svg" alt="" aria-hidden="true"><div class="sidebar-foot"><span class="orbit-mark">✳</span><p>一个问题，<br>看见生成的每一步。</p><small>24 层 · 14 个查询头 · 896 维</small></div>
         </aside>
-<section class="workspace-panel"><span class="paper-tape" aria-hidden="true"></span><div class="view-bar"><div class="view-tabs" role="tablist" aria-label="展示方式"><button type="button" id="lesson-tab" role="tab" aria-selected="true" aria-controls="lesson-panel" tabindex="0">逐步探索</button><button type="button" id="overview-tab" role="tab" aria-selected="false" aria-controls="overview-panel" tabindex="-1">全局推理图</button></div><span id="prompt-count" class="token-count">Qwen BPE</span><button type="button" id="settings-open" class="settings-open">生成设置</button><button type="button" id="reset" class="reset-button">↺ <span>重置</span></button></div>
+<section class="workspace-panel"><span class="paper-tape" aria-hidden="true"></span><div class="workspace-scroll" tabindex="0" role="region" aria-label="中间学习内容，可上下滚动"><div class="view-bar"><div class="view-tabs" role="tablist" aria-label="展示方式"><button type="button" id="lesson-tab" role="tab" aria-selected="true" aria-controls="lesson-panel" tabindex="0">逐步探索</button><button type="button" id="overview-tab" role="tab" aria-selected="false" aria-controls="overview-panel" tabindex="-1">全局推理图</button></div><span id="prompt-count" class="token-count">Qwen BPE</span><button type="button" id="settings-open" class="settings-open">生成设置</button><button type="button" id="reset" class="reset-button">↺ <span>重置</span></button></div>
 <div id="lesson-panel" role="tabpanel" aria-labelledby="lesson-tab">        <article class="stage-card" aria-labelledby="stage-title">
           <div class="stage-intro" id="stage-intro"></div>
           <div id="stage-input-context"></div>
           <div id="stage-tools"></div>
           <div class="stage-content" id="stage-content"></div>
-          <div class="stage-footer"><div class="next-cue"><span>接下来</span><strong id="next-hint" aria-live="polite">UTF-8 编码</strong></div><div class="step-actions"><button type="button" class="button quiet" id="previous"><span aria-hidden="true">←</span> 上一步</button><button type="button" class="button primary" id="next">下一步 <span aria-hidden="true">→</span></button></div></div>
+          <section id="exploration-quiz" class="exploration-quiz" role="region" aria-labelledby="exploration-quiz-title"></section><div class="stage-footer"><div class="next-cue"><span>接下来</span><strong id="next-hint" aria-live="polite">UTF-8 编码</strong></div><div class="step-actions"><button type="button" class="button quiet" id="previous"><span aria-hidden="true">←</span> 上一步</button><button type="button" class="button primary" id="next">下一步 <span aria-hidden="true">→</span></button></div></div>
         </article></div>
 <div id="overview-panel" role="tabpanel" aria-labelledby="overview-tab" hidden><div class="overview-heading"><span class="eyebrow">把整条生成路线展开</span><h2>沿着 token 的路径</h2><p>点击图中的阶段，直接进入对应的计算步骤。</p></div>      <div class="flow-frame">
         <div class="flow-controls">
@@ -46,7 +46,7 @@
         </div>
         <div class="flow-caption"><div class="flow-legend"><span class="query">Q 查询</span><span class="key">K 键</span><span class="value">V 值</span><span class="masked-key">因果遮罩</span></div><p id="flow-insight" aria-live="polite"></p></div>
       </div>
-<button type="button" class="button quiet return-lesson" id="return-lesson">← 返回逐步探索</button></div></section>
+<button type="button" class="button quiet return-lesson" id="return-lesson">← 返回逐步探索</button></div></div></section>
         <aside class="inspector" aria-label="生成控制台">
           <section class="console"><img class="sticker ginger-sticker" src="./assets/gingerbread.svg" alt="" aria-hidden="true"><span class="panel-kicker">给你的一份回答</span>
             <div class="console-heading"><span class="status-dot"></span><h3>生成控制台</h3></div>

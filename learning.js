@@ -1,5 +1,7 @@
 import {PROMPT, QUESTION_TOKENS, ANSWER_TOKENS, VOCAB, EMBEDDINGS, TRAINING, HIDDEN, createModel, contextVector, forward, sigmoid, gradients, train, generate, selectToken} from './learning-engine.js';
 import {LESSONS} from './learning-lessons.js';
+import {INTRO_EXTRA} from './quiz-bank.js';
+import {celebrate} from './quiz-effects.js';
 const $=id=>document.getElementById(id);
 const originalShell=document.body.dataset.shell==='original';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12,20 +14,20 @@ let trainingSteps=0, learningRate=1.5, lossHistory=[{step:0,loss:gradients(train
 let view='experiment', explainMode='meaning';
 let samplingMethod='greedy',samplingK=3,samplingP=.8,samplingSeed=42,inspectRound=-1,globalView=false;
 let stopReason=null;
-const encouragements=['Good!','Perfect!','Amazing!','Unbelievable!'];
-let encouragementCount=0;
+let quizIndex=0,quizSolved={};
+const quizQuestions=()=>[LESSONS[lesson],...INTRO_EXTRA[lesson]];
+const quizDone=()=>quizSolved[lesson]||[];
 function clearCelebration(){const box=$('quiz-celebration');box.hidden=true;box.replaceChildren()}
-function celebrateAnswer(){
-  const box=$('quiz-celebration'),word=encouragements[encouragementCount++%encouragements.length];
-  box.innerHTML=`<strong class="quiz-cheer">${word}</strong><span class="quiz-sparkles" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i style="--spark:${i}">✦</i>`).join('')}</span>`;
-  box.hidden=false;
-}
+function celebrateAnswer(){celebrate($('quiz-celebration'))}
 try{
   const saved=JSON.parse(localStorage.getItem('ai-learning-v1')||'null');
   if(saved?.passed) passed=new Set(saved.passed.filter(i=>Number.isInteger(i)&&i>=0&&i<LESSONS.length));
+  for(const [key,items] of Object.entries(saved?.quizSolved||Object.fromEntries([...passed].map(i=>[i,[0]])))){
+    if(+key>=0&&+key<LESSONS.length&&Array.isArray(items))quizSolved[key]=[...new Set(items.filter(i=>Number.isInteger(i)&&i>=0&&i<3))];
+  }
   while(passed.has(unlocked)&&unlocked<LESSONS.length-1)unlocked++;
 }catch{$('save-status').textContent='当前浏览器无法保存进度，本次仍可正常学习'}
-function persist(){try{localStorage.setItem('ai-learning-v1',JSON.stringify({passed:[...passed]}))}catch{$('save-status').textContent='本次进度仅在当前页面保留'}}
+function persist(){try{localStorage.setItem('ai-learning-v1',JSON.stringify({passed:[...passed],quizSolved}))}catch{$('save-status').textContent='本次进度仅在当前页面保留'}}
 function roundRecord(){return inspectRound>=0?history[inspectRound]:null}
 function activeModel(){return roundRecord()?.model||(lesson===7?trainingModel:model)}
 function shownPrefix(){return lesson===6&&inspectRound>=0?(history[inspectRound]?.prefixBefore||[]):prefix}
@@ -37,17 +39,19 @@ function renderNav(){
   $('course-progress').value=passed.size;
   $('previous-lesson').disabled=lesson===0;
   $('next-lesson').disabled=!passed.has(lesson)||lesson===LESSONS.length-1;
-  $('next-lesson').textContent=lesson===LESSONS.length-1?(passed.has(lesson)?'课程已完成':'最后一题'):(originalShell?'下一步':'下一关');
-  $('next-cue').textContent=originalShell?(passed.has(lesson)?(LESSONS[lesson+1]?.short||'已完成输入到输出的全程'):'读懂含义，完成一道小题'):(passed.has(lesson)?(lesson===9?'你已能复述从输入到输出的完整路径':'已通过，可以继续，也可以留在这一关探索'):'答对小问题，就可以进入下一关');
+  $('next-lesson').textContent=lesson===LESSONS.length-1?(passed.has(lesson)?'课程已完成':'完成本关练习'):(originalShell?'下一步':'下一关');
+  $('next-cue').textContent=originalShell?(passed.has(lesson)?(LESSONS[lesson+1]?.short||'已完成输入到输出的全程'):'完成本关 3 道小题，再继续探索'):(passed.has(lesson)?(lesson===9?'你已能复述从输入到输出的完整路径':'已通过，可以继续，也可以留在这一关探索'):'答对小问题，就可以进入下一关');
   const nav=$('lesson-nav'),active=nav.querySelector('[aria-current]');
   if(nav.scrollWidth>nav.clientWidth&&active)nav.scrollLeft=Math.max(0,active.offsetLeft-nav.clientWidth/2+active.clientWidth/2);
 }
 function renderQuiz(){
   clearCelebration();
-  const l=LESSONS[lesson];$('quiz-title').textContent=l.question;
-  $('quiz-options').innerHTML=l.options.map((o,i)=>`<button type="button" data-answer="${i}" ${passed.has(lesson)&&i===l.answer?'class="correct" aria-pressed="true"':'aria-pressed="false"'}><span>${String.fromCharCode(65+i)}</span>${esc(o)}</button>`).join('');
-  $('quiz-feedback').textContent=passed.has(lesson)?`已理解。${l.reason}`:'';
-  $('quiz-feedback').className=passed.has(lesson)?'good':'';
+  const questions=quizQuestions(),l=questions[quizIndex],done=quizDone().includes(quizIndex);$('quiz-title').textContent=l.question;
+  $('quiz-count').textContent=`第 ${quizIndex+1} / ${questions.length} 题 · 已答对 ${quizDone().length} 题`;
+  $('previous-question').disabled=quizIndex===0;$('next-question').disabled=quizIndex===questions.length-1;
+  $('quiz-options').innerHTML=l.options.map((o,i)=>`<button type="button" data-answer="${i}" ${done&&i===l.answer?'class="correct" aria-pressed="true"':'aria-pressed="false"'}><span>${String.fromCharCode(65+i)}</span>${esc(o)}</button>`).join('');
+  $('quiz-feedback').textContent=done?`已理解。${l.reason}`:'';
+  $('quiz-feedback').className=done?'good':'';
 }
 function renderControls(){
   if(roundRecord()){
@@ -64,7 +68,7 @@ function renderControls(){
   if(lesson===6)html=`<button class="generate-next" type="button" data-action="generate" ${stopped?'disabled':''}>${stopped?(stopReason==='limit'?'达到教学生成上限':'已遇到结束标记'):'生成下一个 token'}</button>`+buttons([['restart-generation','从原问题重新开始']])+`<span id="round-label">当前上下文：${4+prefix.length} 个 token</span>`;
   if(lesson===7)html=buttons([['reset-training','从随机参数开始'],['train-1','训练 1 步'],['train-100','训练 100 步'],['train-1000','训练 1000 步']])+`<label class="rate-control" for="learning-rate">学习率 <output id="learning-rate-value">${n(learningRate,1)}</output><input id="learning-rate" type="range" min="0.1" max="2" step="0.1" value="${learningRate}"></label>`;
   if(lesson===8)html=buttons([['swap','交换「你」和「叫」的顺序']]);
-  if(lesson===9)html=`<div class="pipeline-picks">${['分词','向量','网络','概率','循环'].map((s,i)=>`<button type="button" data-summary="${i}" aria-pressed="${overview===i}">${s}</button>`).join('')}</div><a class="advanced-link" href="./transformer.html">进入真实 Qwen 实验</a>`;
+  if(lesson===9)html=`<div class="pipeline-picks">${['分词','向量','网络','概率','循环'].map((s,i)=>`<button type="button" data-summary="${i}" aria-pressed="${overview===i}">${s}</button>`).join('')}</div><a class="advanced-link" href="./transformer.html">进入真实大模型沉浸探索 · 真实千问</a>`;
   if([3,4,6,7].includes(lesson)) html+='<button class="expand-network" type="button" data-action="expand-network">放大节点图</button>';
   $('experiment-controls').innerHTML=html;$('experiment-controls').title=LESSONS[lesson].action;
 }
@@ -167,6 +171,7 @@ function renderDetail(f){
 }
 function go(i){
   if(i<0||i>unlocked||i>=LESSONS.length)return;
+  quizIndex=0;
   lesson=i;selected={kind:'hidden',i:0};phase=0;overview=0;useActivation=true;temperature=1;showScores=false;view='experiment';explainMode='meaning';inspectRound=-1;
   if(originalShell)showOriginalView(false);
   const l=LESSONS[i];$('lesson-overline').textContent=`第 ${i+1} / ${LESSONS.length} 关 · ${l.tag}`;$('lesson-title').textContent=l.title;$('lesson-intro').textContent=l.intro;
@@ -174,7 +179,7 @@ function go(i){
   if($('selected-calculation'))$('selected-calculation').open=false;
   $('lesson-main').dataset.currentLesson=i;renderControls();renderScene();renderQuiz();renderNav();applyView();applyExplain();
   $('experiment-panel').scrollTop=0;$('explain-panel').scrollTop=0;
-  if(originalShell&&window.scrollY>0)document.querySelector('.workspace-panel').scrollIntoView({block:'start',behavior:'instant'});
+  if(originalShell)document.querySelector('.workspace-scroll').scrollTop=0;
 }
 function applyView(focus=false){
   if(originalShell)return;
@@ -197,8 +202,8 @@ document.addEventListener('click',event=>{
   const el=event.target.closest('[data-lesson],[data-answer],[data-action],[data-token],[data-node],[data-tour],[data-summary],[data-concept]');if(!el)return;
   if(el.dataset.lesson!==undefined){go(+el.dataset.lesson);return}
   if(el.dataset.answer!==undefined){
-    const answer=+el.dataset.answer,l=LESSONS[lesson];
-    if(answer===l.answer){passed.add(lesson);unlocked=Math.max(unlocked,Math.min(LESSONS.length-1,lesson+1));persist();renderQuiz();renderNav();celebrateAnswer()}
+    const answer=+el.dataset.answer,l=quizQuestions()[quizIndex];
+    if(answer===l.answer){quizSolved[lesson]=[...new Set([...quizDone(),quizIndex])];if(quizDone().length===quizQuestions().length){passed.add(lesson);unlocked=Math.max(unlocked,Math.min(LESSONS.length-1,lesson+1))}persist();renderQuiz();renderNav();celebrateAnswer()}
     else{clearCelebration();$('quiz-feedback').textContent=`再看一眼。${l.reason}`;$('quiz-feedback').className='retry';el.classList.add('incorrect');el.setAttribute('aria-pressed','true')}
     return;
   }
@@ -234,6 +239,7 @@ document.addEventListener('input',event=>{
   if(event.target.id==='learning-rate'){learningRate=+event.target.value;$('learning-rate-value').textContent=n(learningRate,1)}
 });
 $('previous-lesson').addEventListener('click',()=>go(lesson-1));$('next-lesson').addEventListener('click',()=>{if(passed.has(lesson))go(lesson+1)});
+for(const [id,delta] of [['previous-question',-1],['next-question',1]])$(id).addEventListener('click',()=>{quizIndex=Math.max(0,Math.min(quizQuestions().length-1,quizIndex+delta));renderQuiz();$('quiz-view').scrollIntoView({block:'nearest',behavior:'instant'})});
 $('reset-view').addEventListener('click',()=>{model=structuredClone(baseline);prefix=[];history=[];stopped=false;stopReason=null;inspectRound=-1;useActivation=true;temperature=1;samplingMethod='greedy';selected={kind:'hidden',i:0};if(lesson===7){trainingModel=createModel();trainingSteps=0;lossHistory=[{step:0,loss:gradients(trainingModel).loss}];lastUpdate=null}renderControls();renderScene();$('action-cue').textContent=LESSONS[lesson].action});
 for(const v of ['experiment','explain']){
   if(!$(v+'-tab'))continue;
@@ -261,6 +267,7 @@ function emitLearningToken(){
   if(prefix.length>=12&&!stopped){stopped=true;stopReason='limit'}
 }
 function showOriginalView(isOverview){
+  if(globalView!==isOverview)document.querySelector('.workspace-scroll').scrollTop=0;
   globalView=isOverview;
   $('lesson-panel').hidden=isOverview;$('overview-panel').hidden=!isOverview;
   for(const [id,selected] of [['lesson-tab',!isOverview],['overview-tab',isOverview]]){$(id).setAttribute('aria-selected',String(selected));$(id).tabIndex=selected?0:-1}
@@ -311,7 +318,7 @@ function setupOriginalShell(){
   $('threshold').addEventListener('input',e=>{if(samplingMethod==='top-k')samplingK=+e.target.value;else samplingP=+e.target.value;renderScene()});
   $('seed').addEventListener('change',e=>{samplingSeed=Math.max(0,Math.min(4294967295,Math.trunc(+e.target.value||0)));renderScene()});
   $('sample-link').addEventListener('click',e=>{e.preventDefault();if(unlocked>=5)go(5)});
-  const replay=i=>{if(i!==-1&&(!Number.isInteger(i)||!history[i]))return;inspectRound=i;selected={kind:'hidden',i:0};if(i>=0)showOriginalView(false);renderControls();renderScene()};
+  const replay=i=>{if(i!==-1&&(!Number.isInteger(i)||!history[i]))return;inspectRound=i;selected={kind:'hidden',i:0};if(i>=0)showOriginalView(false);renderControls();renderScene();document.querySelector('.workspace-scroll').scrollTop=0};
   $('round').addEventListener('change',e=>replay(+e.target.value));
   $('generated').addEventListener('click',e=>{const b=e.target.closest('[data-replay]');if(b)replay(+b.dataset.replay)});
   const inspector=document.querySelector('.inspector'),home=inspector.parentElement;

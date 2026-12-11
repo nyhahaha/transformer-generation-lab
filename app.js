@@ -4,6 +4,7 @@ import { modelJSON } from './model-cache.js';
 import { createFlow } from './flow.js';
 import { LESSON_STEPS, prepareQuestion, renderLesson } from './lesson.js';
 import { COMPUTATION_STEPS, renderComputation } from './computation-lesson.js';
+import { renderExplorationQuiz } from './exploration-quiz.js';
 
 const byId = id => document.getElementById(id);
 const localPreview = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
@@ -297,6 +298,7 @@ function sequenceContent(round) {
 }
 
 function renderStage() {
+  renderExplorationQuiz(state.stage);
   document.querySelector('.stage-card').dataset.stage = state.stage;
   const round = selectedRound();
   const lesson = usesIntroLesson();
@@ -399,6 +401,7 @@ function go(stage, scroll = false) {
   if (usesIntroLesson() && questionLesson && !visiblePositions().includes(state.row)) state.row = questionLesson.tokens[state.lessonToken].position;
   render();
   byId('stage-content').scrollTop = 0;
+  document.querySelector('.workspace-scroll').scrollTop = 0;
 }
 
 function setLayer(layer) {
@@ -422,6 +425,7 @@ async function showLessonStep(step) {
   state.lessonStep = step;
   renderNav();
   renderStage();
+  document.querySelector('.workspace-scroll').scrollTop = 0;
 }
 
 function navigate(direction) {
@@ -459,6 +463,7 @@ function selectRound(index) {
   state.round = index;
   state.lessonStep = 0;
   render();
+  document.querySelector('.workspace-scroll').scrollTop = 0;
 }
 
 async function emitToken() {

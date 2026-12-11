@@ -26,3 +26,17 @@ html{overflow:hidden}.tree-sticker{width:70px;height:79px;left:auto;right:-13px;
 @media(max-width:1000px){.toolbar-garland{height:40px;bottom:-14px}.experiment-toolbar{padding-bottom:17px;margin-bottom:5px}}
 @media(max-width:650px){.experiment-toolbar{padding-bottom:18px;margin-bottom:7px}.toolbar-garland{inset:auto -5px -15px;height:35px}.holly-ribbon-border{object-fit:fill}}
 @media(min-width:1001px) and (max-height:850px){.inspector{gap:13px;padding-top:15px}.console{padding:12px}.console-heading{margin-top:7px;margin-bottom:10px}.console-label{margin-bottom:6px}.generated{min-height:50px;padding:8px}.generate-actions{margin-top:8px}.generate-actions .button{min-height:29px}.round-controls{margin-top:8px}.settings{padding:12px 8px}.settings h3{margin-bottom:9px}.seed-control{margin-top:8px}.inspect-link{padding-top:8px;margin-top:9px}.gift-sticker{display:none}.tree-sticker{width:55px;height:62px;right:-10px;bottom:-7px}.substep-anim{padding:9px 10px}.subscene{gap:6px}.substep-anim .id-summary{padding:7px;gap:4px}}
+
+/* Two visible destinations, shared by the course and the real-model lab. */
+.top{position:sticky;top:0;z-index:30}
+.top-inner{gap:20px}
+.top .experience-nav{display:flex;align-items:center;gap:4px;margin-left:auto;padding:4px;border:1px solid #decfaf;border-radius:7px 15px 7px 12px;background:#f2e9d5;font-size:12px;flex-shrink:0}
+.top .experience-nav a[data-mode]{display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 13px;border-radius:4px 10px 4px 8px;color:#907a56;font-weight:500;white-space:nowrap;text-decoration:none;line-height:1.4}
+.top .experience-nav .mode-link>span{font:9px var(--mono);opacity:.65}
+.top .experience-nav a[aria-current=page]{background:#9b5043;color:#fff5dc;box-shadow:1px 2px 0 #70453422}
+.top .experience-nav a:hover{background:#e9dcc0;color:#784e3c}.top .experience-nav a[aria-current=page]:hover{background:#8b453b;color:#fff5dc}
+.top-meta{gap:18px}.workbench{scroll-margin-top:76px}
+@media(max-width:1000px) and (min-width:651px){.top-inner{gap:12px}.top .experience-nav a[data-mode]{padding-inline:9px}.top-meta .holiday-pill{display:none}.top .experience-nav .mode-link>span{display:none}}
+@media(max-width:650px){.top{height:94px}.top-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px 40px;column-gap:8px;row-gap:0}.top .brand{grid-row:1;grid-column:1;min-width:0}.top-meta{grid-row:1;grid-column:2}.top .experience-nav{grid-row:2;grid-column:1/-1;width:100%;margin:0;padding:3px;gap:4px;font-size:12px}.top .experience-nav a[data-mode]{flex:1;padding:6px 8px}.top .experience-nav .mode-link>span{display:inline}.app-shell{height:calc(100dvh - 94px)}.workbench{scroll-margin-top:108px}}
+
+@media(min-width:651px) and (max-width:900px){.top .brand-sub{display:none}}

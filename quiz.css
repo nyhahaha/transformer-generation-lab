@@ -1,0 +1,21 @@
+/* Small practice papers share the Christmas palette in both exploration modes. */
+.question-pagination{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.question-pagination .button{min-height:29px;font-size:10px;padding:4px 9px;white-space:normal}
+.exploration-quiz{margin:6px 24px 20px;padding:17px 19px;background:#f5e7ba;border-radius:3px 17px 9px 14px;box-shadow:2px 4px 0 #c4aa6740;color:#8d7046}
+.exploration-quiz-heading{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:10px;color:#a08049;line-height:1.8}
+.exploration-quiz h4{font-size:13px;font-weight:500;line-height:1.9;margin:10px 0}
+.practice-options{display:grid;gap:8px}
+.practice-options button{display:flex;align-items:flex-start;gap:8px;text-align:left;font-size:12px;line-height:1.8;padding:9px 11px;border:1px solid #ddcba0;background:#fff6dd;color:#927344;border-radius:4px 9px 4px 8px;white-space:normal;overflow-wrap:anywhere}
+.practice-options button>span{font:10px/2 var(--mono);color:#b19461}
+.practice-options .correct{background:#eaf0dc;border-color:#becba2;color:#617a4d}.practice-options .incorrect{background:#f5dfcf;border-color:#d6ae8c}
+.practice-feedback{font-size:11px;line-height:1.9;overflow-wrap:anywhere}.practice-feedback.good{color:#69814e}.practice-feedback.retry{color:#a46b4a}
+.quiz-celebration{position:relative;display:grid;place-items:center;min-height:58px;margin-top:12px;padding:8px 3px;isolation:isolate}
+.quiz-cheer{position:relative;z-index:1;display:inline-block;max-width:100%;padding:6px 10px;color:#985343;background:#fff7df;border:1px solid #d9c599;border-radius:5px 13px 6px 10px;box-shadow:2px 3px 0 #ad936428;font:italic 700 clamp(16px,1.5vw,22px)/1.25 Georgia,serif;animation:quiz-cheer-pop .65s cubic-bezier(.18,.8,.3,1.2) both}
+.quiz-sparkles{position:absolute;inset:0;pointer-events:none;z-index:2}
+.quiz-sparkles i{position:absolute;left:calc(8% + var(--spark)*14%);top:60%;color:#bb9852;font-style:normal;font-size:14px;opacity:0;animation:quiz-star-rise 1s ease-out both;animation-delay:calc(var(--spark)*45ms)}
+.quiz-sparkles i:nth-child(3n){color:#668465}.quiz-sparkles i:nth-child(3n + 1){color:#ab6555}
+@keyframes quiz-cheer-pop{0%{opacity:0;transform:translateY(9px) rotate(-6deg) scale(.75)}60%{opacity:1;transform:translateY(-3px) rotate(2deg) scale(1.06)}100%{opacity:1;transform:translateY(0) rotate(-2deg) scale(1)}}
+@keyframes quiz-star-rise{0%{opacity:0;transform:translateY(0) rotate(0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translateY(-42px) rotate(85deg) scale(1.15)}}
+@media(max-width:1200px){.exploration-quiz{margin-inline:16px}}
+@media(max-width:650px){.exploration-quiz{margin:6px 12px 14px;padding:13px}.practice-options button{font-size:11px}.exploration-quiz h4{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.quiz-cheer{animation:none}.quiz-sparkles{display:none}}
