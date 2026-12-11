@@ -36,8 +36,8 @@
             <p class="console-label">续写 <span id="generation-count">0 个 token</span></p>
             <div id="decoded-reply" class="decoded-reply" aria-live="polite"></div>
             <div id="generated" class="generated" aria-live="polite"></div>
-            <div class="generate-actions"><button type="button" id="run" class="button quiet">运行到结束</button></div>
-            <div class="round-controls"><label for="round">查看推理轮次</label><select id="round"></select></div>
+            <div class="generate-actions"><button type="button" id="run" class="button quiet">运行到结束</button><button type="button" id="restart-console" class="button quiet" hidden>重新生成</button></div>
+            <div class="round-controls"><label for="round">查看推理轮次</label><select id="round" aria-describedby="round-hint"></select><p id="round-hint" class="round-hint">先点击顶部“生成 1 个 token”或“运行到结束”，生成后即可查看每轮输入和输出。</p><div id="round-detail" class="round-detail" aria-live="polite" hidden></div></div>
           </section>
           <section class="settings"><img class="sticker gift-sticker" src="./assets/gift.svg" alt="" aria-hidden="true">
             <h3>采样详情</h3>

@@ -258,14 +258,23 @@ function renderOriginalShell(){
   t.min=topK?1:.05;t.max=topK?5:1;t.step=topK?1:.01;t.value=topK?samplingK:samplingP;
   $('threshold-label').textContent=topK?'保留候选数 k':'累计概率 p';$('threshold-value').textContent=topK?samplingK:n(samplingP,2);
   if(document.activeElement!==$('seed'))$('seed').value=samplingSeed;
-  const enabled=lesson===6&&!stopped;
+  const enabled=!stopped;
   $('generate').disabled=$('run').disabled=!enabled;
-  $('generate').title=lesson===6?'根据当前参数和策略生成下一个 token':'在第 7 关解锁逐 token 生成';
+  $('generate').title=stopped?'点击右侧“重新生成”开始新一轮回答':'根据当前参数和策略生成下一个 token';
+  $('restart-console').hidden=!history.length;
   $('generation-count').textContent=`${prefix.length} 个 token`;
   $('decoded-reply').hidden=prefix.length===0;$('decoded-reply').textContent=prefix.join('');
   $('generated').innerHTML=history.length?history.map((h,i)=>`<button type="button" class="generated-token ${h.token==='<结束>'?'eos':''} ${inspectRound===i?'is-selected':''}" data-replay="${i}">${esc(h.token)}</button>`).join(''):'<span class="placeholder"><span class="waiting-doodle" aria-hidden="true">✧</span>下一份回答，还在礼物盒里</span>';
-  $('round').innerHTML=history.map((h,i)=>`<option value="${i}">第 ${i+1} 轮输入 · ${esc(h.token)}</option>`).join('')+`<option value="-1">${stopped?'当前结果':'当前轮 · 待生成'}</option>`;
+  $('round').innerHTML=history.map((h,i)=>`<option value="${i}">第 ${i+1} 轮 · 输出 ${esc(h.token)}</option>`).join('')+`<option value="-1">${!history.length?'尚无记录 · 请先生成':stopped?'当前结果':`第 ${history.length+1} 轮 · 待生成`}</option>`;
   $('round').value=inspectRound;$('round').disabled=!history.length;
+  $('round-hint').hidden=history.length>0;
+  const record=history[inspectRound],latest=history.at(-1),detail=$('round-detail');
+  detail.hidden=!history.length;
+  if(record){
+    detail.innerHTML=`<span>第 ${inspectRound+1} 轮输入</span><p>${esc(PROMPT+record.prefixBefore.join(''))}</p><span>本轮输出</span><p>${esc(record.token==='<结束>'?'〈结束〉：回答到此停止':record.token)} · 生成时概率 ${pct(record.prob)}</p>`;
+  }else if(latest){
+    detail.innerHTML=`<span>${stopped?'生成已结束':'下一轮输入'}</span><p>${esc(PROMPT+prefix.join(''))}</p><span>${stopped?(stopReason==='eos'?'已生成结束标记，共 '+history.length+' 轮。':'已达到 12 个 token 的教学生成上限。'):'已有 '+history.length+' 轮记录，可在上方逐轮查看。'}</span>`;
+  }
   $('sample-link').textContent=unlocked>=5?'查看候选概率 ↗':'第 6 关解锁候选概率';$('sample-link').setAttribute('aria-disabled',String(unlocked<5));
   if(lesson===5)$('see-copy').textContent=LESSONS[5].see.replace('本课用贪心策略，选择最大的一个。',samplingMethod==='greedy'?'本课默认贪心策略，选择最大的一个。':`顶部现已切换到 ${samplingMethod}：先保留候选范围，再根据保留项的相对概率采样。`);
   const currentPhase=phase;phase=3;$('course-network-overview').innerHTML=network(trace());phase=currentPhase;
@@ -278,14 +287,15 @@ function setupOriginalShell(){
     $(id).addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();showOriginalView(e.key==='End'||e.key!=='Home'&&!globalView);$(globalView?'overview-tab':'lesson-tab').focus();renderOriginalShell()}});
   }
   $('return-lesson').addEventListener('click',()=>showOriginalView(false));
-  $('generate').addEventListener('click',()=>{if(lesson!==6)return;emitLearningToken();renderControls();renderScene()});
-  $('run').addEventListener('click',()=>{if(lesson!==6)return;for(let i=0;i<13&&!stopped;i++)emitLearningToken();renderControls();renderScene()});
+  $('generate').addEventListener('click',()=>{emitLearningToken();renderControls();renderScene()});
+  $('run').addEventListener('click',()=>{for(let i=0;i<13&&!stopped;i++)emitLearningToken();renderControls();renderScene()});
+  $('restart-console').addEventListener('click',()=>{prefix=[];history=[];stopped=false;stopReason=null;inspectRound=-1;renderControls();renderScene()});
   $('temperature').addEventListener('input',e=>{temperature=+e.target.value;inspectRound=-1;renderControls();renderScene()});
   $('method').addEventListener('change',e=>{samplingMethod=e.target.value;inspectRound=-1;renderScene()});
   $('threshold').addEventListener('input',e=>{if(samplingMethod==='top-k')samplingK=+e.target.value;else samplingP=+e.target.value;inspectRound=-1;renderScene()});
   $('seed').addEventListener('change',e=>{samplingSeed=Math.max(0,Math.min(4294967295,Math.trunc(+e.target.value||0)));inspectRound=-1;renderScene()});
   $('sample-link').addEventListener('click',e=>{e.preventDefault();if(unlocked>=5)go(5)});
-  const replay=i=>{if(unlocked<6)return;if(lesson!==6)go(6);inspectRound=i;renderScene()};
+  const replay=i=>{if(i!==-1&&(!Number.isInteger(i)||!history[i]))return;inspectRound=i;renderScene()};
   $('round').addEventListener('change',e=>replay(+e.target.value));
   $('generated').addEventListener('click',e=>{const b=e.target.closest('[data-replay]');if(b)replay(+b.dataset.replay)});
   const inspector=document.querySelector('.inspector'),home=inspector.parentElement;
