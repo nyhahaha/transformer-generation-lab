@@ -20,3 +20,16 @@ body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
 .workspace-panel,.course-shell .workspace-panel{height:var(--reader-height,100%);border-bottom-width:0;border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:3px 0 0 #d2bf9552;flex:0 0 var(--reader-height,100%);z-index:1}
 .workspace-scroll{border-bottom-left-radius:0;border-bottom-right-radius:0}
 .stage-card,.course-shell .stage-card,.stage-footer{border-bottom-left-radius:0;border-bottom-right-radius:0}
+
+/* Scroll-linked focus: compensate the growing viewport above the content, not below it. */
+.workspace-scroll{padding-top:var(--reader-panel-lift,0px);overflow-anchor:none}
+.reader-motion-content{min-height:100dvh;display:flex;flex-direction:column}
+.reader-motion-content>.view-bar{flex-shrink:0}
+.reader-motion-content>#lesson-panel,.course-shell .reader-motion-content>#lesson-panel{display:flex;flex:1;flex-direction:column}
+.reader-motion-content .stage-card,.course-shell .reader-motion-content .stage-card{display:flex;flex:1;flex-direction:column}
+.reader-motion-content .stage-content,.course-shell .reader-motion-content .stage-content{flex:1 0 auto}
+.workspace-panel,.course-shell .workspace-panel{transform:translateY(calc(-1 * var(--reader-panel-lift,0px)))}
+.top,.workspace-heading,.experiment-toolbar,.model-bar{transform:translateY(calc(-1 * var(--reader-chrome-lift,0px)));opacity:var(--reader-chrome-opacity,1)}
+.workbench>.stage-sidebar,.workbench>.inspector{transform:translateY(calc(-1 * var(--reader-side-lift,0px)))}
+html[data-reader-focused] .top,html[data-reader-focused] .workspace-heading,html[data-reader-focused] .experiment-toolbar,html[data-reader-focused] .model-bar{visibility:hidden;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.top,.workspace-heading,.experiment-toolbar,.model-bar,.workspace-panel,.workbench>.stage-sidebar,.workbench>.inspector{transition:none}}

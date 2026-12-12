@@ -456,6 +456,19 @@ body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
 .workspace-panel,.course-shell .workspace-panel{height:var(--reader-height,100%);border-bottom-width:0;border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:3px 0 0 #d2bf9552;flex:0 0 var(--reader-height,100%);z-index:1}
 .workspace-scroll{border-bottom-left-radius:0;border-bottom-right-radius:0}
 .stage-card,.course-shell .stage-card,.stage-footer{border-bottom-left-radius:0;border-bottom-right-radius:0}
+
+/* Scroll-linked focus: compensate the growing viewport above the content, not below it. */
+.workspace-scroll{padding-top:var(--reader-panel-lift,0px);overflow-anchor:none}
+.reader-motion-content{min-height:100dvh;display:flex;flex-direction:column}
+.reader-motion-content>.view-bar{flex-shrink:0}
+.reader-motion-content>#lesson-panel,.course-shell .reader-motion-content>#lesson-panel{display:flex;flex:1;flex-direction:column}
+.reader-motion-content .stage-card,.course-shell .reader-motion-content .stage-card{display:flex;flex:1;flex-direction:column}
+.reader-motion-content .stage-content,.course-shell .reader-motion-content .stage-content{flex:1 0 auto}
+.workspace-panel,.course-shell .workspace-panel{transform:translateY(calc(-1 * var(--reader-panel-lift,0px)))}
+.top,.workspace-heading,.experiment-toolbar,.model-bar{transform:translateY(calc(-1 * var(--reader-chrome-lift,0px)));opacity:var(--reader-chrome-opacity,1)}
+.workbench>.stage-sidebar,.workbench>.inspector{transform:translateY(calc(-1 * var(--reader-side-lift,0px)))}
+html[data-reader-focused] .top,html[data-reader-focused] .workspace-heading,html[data-reader-focused] .experiment-toolbar,html[data-reader-focused] .model-bar{visibility:hidden;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.top,.workspace-heading,.experiment-toolbar,.model-bar,.workspace-panel,.workbench>.stage-sidebar,.workbench>.inspector{transition:none}}
 </style></head>
 <body class="course-shell" data-shell="original"><a class="skip" href="#lab">跳到实验区</a>
 <header class="top"><div class="top-inner"><a href="#lab" class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>Transformer<span class="brand-sub">圣诞生成工坊</span></span></a><nav class="experience-nav" aria-label="学习模式"><a class="mode-link" data-mode="course" href="#" aria-current="page"><span aria-hidden="true">01</span>初步探索</a><a class="mode-link" data-mode="explore" href="./transformer.html"><span aria-hidden="true">02</span>真实大模型沉浸探索</a></nav><div class="top-meta"><span class="holiday-pill">✶ 圣诞皮肤已上线</span><button class="about-button" id="about-open" type="button">FAQ <span aria-hidden="true">↗</span></button></div></div></header>
@@ -530,6 +543,7 @@ body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
   <details>
     <summary>怎样查看不同轮次的输入和输出？</summary>
     <p>先生成一个或多个 token，再选择“查看推理轮次”或点击已生成的 token。每轮使用原问题和此前生成的内容来预测下一个 token。初步探索的中间图解回放该轮保存的计算，之后调参不会改写历史；点击节点可展开实际运算。</p>
+    <p>向下滚动中间内容时，顶部区域会逐渐收起，阅读区扩展到整屏高度；滚回内容顶部即可恢复导航与生成设置。系统开启“减少动态效果”时，保留原来的静态阅读布局。</p>
   </details>
   <details>
     <summary>概率高、ID 大，是否说明答案更正确或词更重要？</summary>
@@ -542,4 +556,4 @@ body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
   </details>
 </div>
 </dialog>
-<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><h2 id="settings-title">生成与采样</h2><button type="button" class="button quiet" id="settings-close" aria-label="关闭生成设置">✕</button></div><div id="settings-slot"></div></dialog><dialog id="network-dialog" aria-labelledby="network-dialog-title"><div class="dialog-heading"><h2 id="network-dialog-title">看清节点、层与连线</h2><button id="network-dialog-close" type="button">关闭</button></div><p class="dialog-tip" id="network-dialog-tip"></p><div id="network-dialog-scene"></div><div id="network-dialog-detail" class="calculation-detail"></div></dialog><script type="module" src="./learning.runtime.js?v=09710861cadf"></script><script type="module" src="./reader-layout.js?v=1f5772ede4d1"></script></body></html>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><h2 id="settings-title">生成与采样</h2><button type="button" class="button quiet" id="settings-close" aria-label="关闭生成设置">✕</button></div><div id="settings-slot"></div></dialog><dialog id="network-dialog" aria-labelledby="network-dialog-title"><div class="dialog-heading"><h2 id="network-dialog-title">看清节点、层与连线</h2><button id="network-dialog-close" type="button">关闭</button></div><p class="dialog-tip" id="network-dialog-tip"></p><div id="network-dialog-scene"></div><div id="network-dialog-detail" class="calculation-detail"></div></dialog><script type="module" src="./learning.runtime.js?v=09710861cadf"></script><script type="module" src="./reader-layout.js?v=66290908db41"></script></body></html>
