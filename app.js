@@ -71,10 +71,10 @@ function selectPosition(position) {
 }
 
 function inputContext(round) {
-  if (!questionLesson) return `<p class="stage-input">用户输入 <strong>${escape(QUESTION)}</strong></p>`;
+  if (!questionLesson) return '';
   const positions = visiblePositions(round.length);
   const reply = decode(state.ids.slice(promptIds.length, round.length), true);
-  return `<div class="stage-input"><p>用户输入 <strong>${escape(QUESTION)}</strong></p>${reply ? `<p>本轮已有回答 <strong>${escape(reply)}</strong></p>` : ''}<div class="token-strip">${positions.map(position => `<button type="button" class="token-box" data-input-position="${position}" aria-pressed="${position === state.row}"><strong>${showToken(state.ids[position])}</strong><small>ID ${state.ids[position]} · 位置 ${position}</small></button>`).join('')}</div></div>`;
+  return `<div class="stage-input">${reply ? `<p>本轮已有回答 <strong>${escape(reply)}</strong></p>` : ''}<div class="token-strip">${positions.map(position => `<button type="button" class="token-box" data-input-position="${position}" aria-pressed="${position === state.row}"><strong>${showToken(state.ids[position])}</strong><small>ID ${state.ids[position]} · 位置 ${position}</small></button>`).join('')}</div></div>`;
 }
 
 function templateDetails(round) {

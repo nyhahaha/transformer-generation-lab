@@ -357,6 +357,8 @@ html{overflow:hidden}.tree-sticker{width:70px;height:79px;left:auto;right:-13px;
 .model-bar #load-model{position:relative;z-index:6}
 @media(min-width:1001px){.model-bar #load-model{margin-right:104px;flex-shrink:0}}
 
+.faq-dialog{max-height:calc(100dvh - 40px);overflow:auto}.faq-dialog .dialog-heading{margin-bottom:8px}.faq-content details{padding:12px 0;border-bottom:1px dashed #dfcfae}.faq-content details:last-child{border-bottom:0}.faq-content summary{cursor:pointer;color:#8e5942;font-size:13px;line-height:1.8}.faq-content p{font-size:12px;line-height:1.95;color:#8d7757;margin:9px 0 0}.faq-content a{text-decoration:underline;text-underline-offset:3px;color:#6d8259}
+
 /* Keep the original columns; let lesson content determine the page height. */
 html.course-page{height:auto;min-height:100%;overflow-x:clip;overflow-y:auto;scrollbar-gutter:stable}
 .course-shell{height:auto;min-height:100dvh;overflow-x:clip;overflow-y:visible}
@@ -456,7 +458,7 @@ body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
 .stage-card,.course-shell .stage-card,.stage-footer{border-bottom-left-radius:0;border-bottom-right-radius:0}
 </style></head>
 <body class="course-shell" data-shell="original"><a class="skip" href="#lab">跳到实验区</a>
-<header class="top"><div class="top-inner"><a href="#lab" class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>Transformer<span class="brand-sub">圣诞生成工坊</span></span></a><nav class="experience-nav" aria-label="学习模式"><a class="mode-link" data-mode="course" href="#" aria-current="page"><span aria-hidden="true">01</span>初步探索</a><a class="mode-link" data-mode="explore" href="./transformer.html"><span aria-hidden="true">02</span>真实大模型沉浸探索</a></nav><div class="top-meta"><span class="holiday-pill">✶ 圣诞皮肤已上线</span><button class="about-button" id="about-open" type="button">关于实验 <span aria-hidden="true">↗</span></button></div></div></header>
+<header class="top"><div class="top-inner"><a href="#lab" class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>Transformer<span class="brand-sub">圣诞生成工坊</span></span></a><nav class="experience-nav" aria-label="学习模式"><a class="mode-link" data-mode="course" href="#" aria-current="page"><span aria-hidden="true">01</span>初步探索</a><a class="mode-link" data-mode="explore" href="./transformer.html"><span aria-hidden="true">02</span>真实大模型沉浸探索</a></nav><div class="top-meta"><span class="holiday-pill">✶ 圣诞皮肤已上线</span><button class="about-button" id="about-open" type="button">FAQ <span aria-hidden="true">↗</span></button></div></div></header>
 <main id="top" class="app-shell">
 <section class="workspace-heading"><div><div class="eyebrow">12 月限定 <span>✧</span> 机器学习与神经网络</div><h1>从零看懂 <em>AI</em><span class="heading-dot"> ✶</span></h1><p>从「你叫什么名字」开始，跟着 token 走完一次生成。</p></div><div class="holiday-art" aria-hidden="true"><span class="christmas-note">Merry little<br><em>tokens!</em></span><img class="sticker snowman-sticker" src="./assets/snowman.svg" alt=""><span class="postmark">DEC<br><b>25</b></span></div></section>
 <div class="experiment-toolbar"><div class="toolbar-garland" aria-hidden="true"><picture class="holly-ribbon-border"><source media="(max-width: 650px)" srcset="./assets/holly-ribbon-border-mobile.svg"><img src="./assets/holly-ribbon-border.svg" alt=""></picture></div><div class="flow-toolbar">
@@ -465,7 +467,7 @@ body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
           <label class="flow-sampling">采样策略<select id="method"><option value="greedy">贪心</option><option value="top-k">Top-k</option><option value="top-p">Top-p</option></select></label>
           <button type="button" id="generate" class="button primary">生成 1 个 token</button></div><span class="toolbar-note">调整采样，观察生成如何改变</span></div>
       <div class="model-bar" aria-label="模型加载">
-        <div class="model-information"><strong id="model-title">教学神经网络 · 3 → 6 → 5</strong>
+        <div class="model-information">
           <progress id="model-progress" hidden max="1" value="0" aria-label="模型加载进度"></progress>
         </div>
         <button type="button" class="button quiet" id="load-model">进入真实大模型沉浸探索 ↗</button>
@@ -479,7 +481,7 @@ body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
 <section class="workspace-panel"><span class="paper-tape" aria-hidden="true"></span><div class="workspace-scroll" tabindex="0" role="region" aria-label="中间学习内容，可上下滚动"><div class="view-bar"><div class="view-tabs" role="tablist" aria-label="展示方式"><button type="button" id="lesson-tab" role="tab" aria-selected="true" aria-controls="lesson-panel" tabindex="0">逐步探索</button><button type="button" id="overview-tab" role="tab" aria-selected="false" aria-controls="overview-panel" tabindex="-1">全局推理图</button></div><span id="prompt-count" class="token-count">Qwen BPE</span><button type="button" id="settings-open" class="settings-open">生成设置</button><button type="button" id="reset-view" class="reset-button">↺ <span>重置</span></button></div>
 <div id="lesson-panel" role="tabpanel" aria-labelledby="lesson-tab">        <article class="stage-card" id="lesson-main" aria-labelledby="lesson-title">
           <div class="stage-intro" id="stage-intro"><div class="stage-overline" id="lesson-overline"></div><h3 id="lesson-title"></h3><p id="lesson-intro"></p></div>
-          <div id="stage-input-context"><div class="stage-input"><p>用户输入 <strong>你叫什么名字</strong></p><div class="token-strip"><button type="button" class="token-box" data-token="0" aria-pressed="true"><strong>你</strong><small>教学 ID 0</small></button><button type="button" class="token-box" data-token="1" aria-pressed="false"><strong>叫</strong><small>教学 ID 1</small></button><button type="button" class="token-box" data-token="2" aria-pressed="false"><strong>什么</strong><small>教学 ID 2</small></button><button type="button" class="token-box" data-token="3" aria-pressed="false"><strong>名字</strong><small>教学 ID 3</small></button></div></div></div>
+          <div id="stage-input-context"><div class="stage-input"><div class="token-strip"><button type="button" class="token-box" data-token="0" aria-pressed="true"><strong>你</strong><small>教学 ID 0</small></button><button type="button" class="token-box" data-token="1" aria-pressed="false"><strong>叫</strong><small>教学 ID 1</small></button><button type="button" class="token-box" data-token="2" aria-pressed="false"><strong>什么</strong><small>教学 ID 2</small></button><button type="button" class="token-box" data-token="3" aria-pressed="false"><strong>名字</strong><small>教学 ID 3</small></button></div></div></div>
           <div id="stage-tools"><div id="experiment-controls" class="substep-stepper"></div></div>
           <div class="stage-content" id="stage-content"><p id="action-cue" class="scene-hint"></p><div class="substep-body course-substep-body"><div class="substep-anim subscene" id="experiment-panel"><div id="lesson-scene"></div><details id="selected-calculation"><summary>展开所选节点的计算与含义</summary><div id="calculation-detail" class="calculation-detail" aria-live="polite"></div></details></div><aside class="substep-explain" id="explain-panel"><div class="explain-tabs" role="group" aria-label="理解与自测"><button id="meaning-tab" type="button"  aria-controls="meaning-view" aria-pressed="true">画面变化</button><button id="reality-tab" type="button"  aria-controls="reality-view" aria-pressed="false">实际含义</button><button id="quiz-tab" type="button"  aria-controls="quiz-view" aria-pressed="false">闯关小测</button></div><section id="meaning-view" role="region" aria-labelledby="meaning-tab"><h4>画面里发生了什么</h4><p id="see-copy"></p></section><section id="reality-view" role="region" aria-labelledby="reality-tab" hidden><h4>实际含义是什么</h4><p id="mean-copy"></p><details id="boundary-details"><summary>这个演示简化了什么？</summary><p id="boundary-copy"></p></details></section><button id="to-quiz" type="button" class="button quiet">我看懂了，做一道小题</button><section id="quiz-view" role="region" aria-labelledby="quiz-title"><p class="quiz-label" id="quiz-count">第 1 / 3 题 · 已答对 0 题</p><h4 id="quiz-title"></h4><div id="quiz-options"></div><div id="quiz-celebration" class="quiz-celebration" role="status" aria-live="polite" aria-atomic="true" hidden></div><p id="quiz-feedback" role="status"></p><div class="question-pagination"><button type="button" class="button quiet" id="previous-question">上一题</button><button type="button" class="button quiet" id="next-question">下一题</button></div></section></aside></div></div>
           <div class="stage-footer"><div class="next-cue"><span>接下来</span><strong id="next-cue" aria-live="polite">UTF-8 编码</strong></div><div class="step-actions"><button type="button" class="button quiet" id="previous-lesson"><span aria-hidden="true">←</span> 上一步</button><button type="button" class="button primary" id="next-lesson">下一步 <span aria-hidden="true">→</span></button></div></div>
@@ -503,6 +505,41 @@ body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
             </div>
             <a href="#lab" class="inspect-link" id="sample-link">查看候选概率 <span aria-hidden="true">↗</span></a>
           </section>
-        <section class="tip-card"><span>开始探索</span><p>从同一个问题出发，理解每个数字、节点和连线的作用。答对小题可解锁下一关。</p><div><i></i> 数据在浏览器本地计算</div></section></aside></section><div class="workspace-status"><span id="save-status">学习进度保存在当前浏览器</span><progress id="course-progress" hidden max="10" value="0"></progress><span>愿你的好奇心，像圣诞灯一样亮着 ✧</span></div></main>
-<dialog id="course-about" aria-labelledby="about-title"><div class="dialog-heading"><h2 id="about-title">这门课怎样使用</h2><button id="about-close" type="button" aria-label="关闭课程说明">关闭</button></div><p>这是一门原创的零基础交互科普课。先操作图解，再读计算与现实含义的对应关系，最后回答一题。答错可以重试，完成后也能随时回看。</p><p>教学模型只用一个问题和五轮上下文训练，嵌入表固定，采用简单平均。它能展示真实的前向计算、梯度与生成循环，但不能代表通用聊天能力。真实 Qwen 实验保留在单独入口。</p><p>学习进度只存储在本机浏览器；课程不上传你的答题记录。点击“恢复演示参数”不会清除已完成的关卡。</p><p>概念参考：<a href="https://developers.google.com/machine-learning/crash-course/neural-networks" target="_blank" rel="noopener">Google 机器学习速成课程：神经网络</a>、<a href="https://developers.google.com/machine-learning/crash-course/neural-networks/backpropagation" target="_blank" rel="noopener">反向传播</a>、<a href="https://developers.google.com/machine-learning/crash-course/classification" target="_blank" rel="noopener">分类与概率</a>。本课文字、练习和小模型为本项目独立编写。</p></dialog>
-<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><h2 id="settings-title">生成与采样</h2><button type="button" class="button quiet" id="settings-close" aria-label="关闭生成设置">✕</button></div><div id="settings-slot"></div></dialog><dialog id="network-dialog" aria-labelledby="network-dialog-title"><div class="dialog-heading"><h2 id="network-dialog-title">看清节点、层与连线</h2><button id="network-dialog-close" type="button">关闭</button></div><p class="dialog-tip" id="network-dialog-tip"></p><div id="network-dialog-scene"></div><div id="network-dialog-detail" class="calculation-detail"></div></dialog><script type="module" src="./learning.runtime.js?v=f97ee7244c19"></script><script type="module" src="./reader-layout.js?v=1f5772ede4d1"></script></body></html>
+        <section class="tip-card"><span>开始探索</span><p>从同一个问题出发，理解每个数字、节点和连线的作用。答对小题可解锁下一关。</p><div><i></i> 数据在浏览器本地计算</div></section></aside></section><div class="workspace-status"><span id="save-status" role="status"></span><progress id="course-progress" hidden max="10" value="0"></progress><span>愿你的好奇心，像圣诞灯一样亮着 ✧</span></div></main>
+<dialog id="course-about" aria-labelledby="about-title" class="faq-dialog"><div class="dialog-heading"><h2 id="about-title">FAQ · 常见问题</h2><button id="about-close" type="button" class="button quiet" aria-label="关闭常见问题">关闭</button></div><div class="faq-content">
+  <details>
+    <summary>初步探索和真实大模型沉浸探索有什么区别？</summary>
+    <p>初步探索用一个小型教学网络拆解输入到输出的过程，包含 10 关、30 道练习。真实大模型沉浸探索使用 Qwen2.5-0.5B-Instruct，展示 Transformer 的真实推理，并提供 24 道随堂题。两部分可从顶部入口切换。</p>
+  </details>
+  <details>
+    <summary>教学网络里的 3 → 6 → 5 表示什么？</summary>
+    <p>它有 3 个输入坐标、6 个隐藏节点和 5 个输出候选。每个 token 使用固定的 3 维嵌入，本课按列平均得到输入，再经过带权重、偏置和 Sigmoid 的网络计算。这个结构是入门用的简化，不是千问的完整结构，也不具备通用聊天能力。</p>
+  </details>
+  <details>
+    <summary>为什么一直用“你叫什么名字”？两个模型的回答会相同吗？</summary>
+    <p>固定同一个问题，是为了让你能追踪文字、向量、节点和每轮输出之间的关系。教学模型围绕这条问答训练，默认生成“我是小知。”；真实千问的回答由它自己的权重、上下文和生成策略决定，不保证与教学示例相同。</p>
+  </details>
+  <details>
+    <summary>学习进度保存在哪里？切换后还在吗？</summary>
+    <p>已答对的题目和已解锁关卡保存在当前浏览器中，课程不上传答题记录。切换探索模式后可以返回继续；更换浏览器或清除本站数据后，原进度可能不再保留。重置演示参数不会清除已保存的答题进度。</p>
+  </details>
+  <details>
+    <summary>加载千问需要下载多少内容？在哪里运行？</summary>
+    <p>首次加载约需读取 496 MB 权重，推理在当前浏览器本地运行。项目支持缓存与中断后重试。加载进度、完成状态或错误会在模型栏显示；下载速度和缓存是否可保留取决于网络及浏览器可用空间。</p>
+  </details>
+  <details>
+    <summary>怎样查看不同轮次的输入和输出？</summary>
+    <p>先生成一个或多个 token，再选择“查看推理轮次”或点击已生成的 token。每轮使用原问题和此前生成的内容来预测下一个 token。初步探索的中间图解回放该轮保存的计算，之后调参不会改写历史；点击节点可展开实际运算。</p>
+  </details>
+  <details>
+    <summary>概率高、ID 大，是否说明答案更正确或词更重要？</summary>
+    <p>Token ID 只是词表索引，不是重要性分数。候选概率描述模型在这一轮的相对预测倾向，不等于事实正确率。图中的显示值经过舍入；理解数值时，应结合它所处的计算步骤。</p>
+  </details>
+  <details>
+    <summary>可以在哪里了解模型和相关概念？</summary>
+    <p>本项目使用的真实千问模型有 24 层、896 维表示、14 个查询头和 2 个键值头。线性层与词嵌入按行进行 INT8 量化，归一化参数与偏差保留 FP32；界面数值来自浏览器实际计算。</p>
+    <p>教学文字、练习和小模型由本项目编写。概念参考 Google 机器学习速成课程的<a href="https://developers.google.com/machine-learning/crash-course/neural-networks" target="_blank" rel="noopener">神经网络</a>、<a href="https://developers.google.com/machine-learning/crash-course/neural-networks/backpropagation" target="_blank" rel="noopener">反向传播</a>和<a href="https://developers.google.com/machine-learning/crash-course/classification" target="_blank" rel="noopener">分类与概率</a>章节。真实模型的权重与分词器来自<a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct" target="_blank" rel="noopener">Qwen2.5-0.5B-Instruct</a>；也可阅读<a href="https://arxiv.org/abs/2408.04619" target="_blank" rel="noopener">Transformer Explainer 论文</a>。</p>
+  </details>
+</div>
+</dialog>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><h2 id="settings-title">生成与采样</h2><button type="button" class="button quiet" id="settings-close" aria-label="关闭生成设置">✕</button></div><div id="settings-slot"></div></dialog><dialog id="network-dialog" aria-labelledby="network-dialog-title"><div class="dialog-heading"><h2 id="network-dialog-title">看清节点、层与连线</h2><button id="network-dialog-close" type="button">关闭</button></div><p class="dialog-tip" id="network-dialog-tip"></p><div id="network-dialog-scene"></div><div id="network-dialog-detail" class="calculation-detail"></div></dialog><script type="module" src="./learning.runtime.js?v=09710861cadf"></script><script type="module" src="./reader-layout.js?v=1f5772ede4d1"></script></body></html>

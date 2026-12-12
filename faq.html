@@ -1,0 +1,35 @@
+<div class="faq-content">
+  <details>
+    <summary>初步探索和真实大模型沉浸探索有什么区别？</summary>
+    <p>初步探索用一个小型教学网络拆解输入到输出的过程，包含 10 关、30 道练习。真实大模型沉浸探索使用 Qwen2.5-0.5B-Instruct，展示 Transformer 的真实推理，并提供 24 道随堂题。两部分可从顶部入口切换。</p>
+  </details>
+  <details>
+    <summary>教学网络里的 3 → 6 → 5 表示什么？</summary>
+    <p>它有 3 个输入坐标、6 个隐藏节点和 5 个输出候选。每个 token 使用固定的 3 维嵌入，本课按列平均得到输入，再经过带权重、偏置和 Sigmoid 的网络计算。这个结构是入门用的简化，不是千问的完整结构，也不具备通用聊天能力。</p>
+  </details>
+  <details>
+    <summary>为什么一直用“你叫什么名字”？两个模型的回答会相同吗？</summary>
+    <p>固定同一个问题，是为了让你能追踪文字、向量、节点和每轮输出之间的关系。教学模型围绕这条问答训练，默认生成“我是小知。”；真实千问的回答由它自己的权重、上下文和生成策略决定，不保证与教学示例相同。</p>
+  </details>
+  <details>
+    <summary>学习进度保存在哪里？切换后还在吗？</summary>
+    <p>已答对的题目和已解锁关卡保存在当前浏览器中，课程不上传答题记录。切换探索模式后可以返回继续；更换浏览器或清除本站数据后，原进度可能不再保留。重置演示参数不会清除已保存的答题进度。</p>
+  </details>
+  <details>
+    <summary>加载千问需要下载多少内容？在哪里运行？</summary>
+    <p>首次加载约需读取 496 MB 权重，推理在当前浏览器本地运行。项目支持缓存与中断后重试。加载进度、完成状态或错误会在模型栏显示；下载速度和缓存是否可保留取决于网络及浏览器可用空间。</p>
+  </details>
+  <details>
+    <summary>怎样查看不同轮次的输入和输出？</summary>
+    <p>先生成一个或多个 token，再选择“查看推理轮次”或点击已生成的 token。每轮使用原问题和此前生成的内容来预测下一个 token。初步探索的中间图解回放该轮保存的计算，之后调参不会改写历史；点击节点可展开实际运算。</p>
+  </details>
+  <details>
+    <summary>概率高、ID 大，是否说明答案更正确或词更重要？</summary>
+    <p>Token ID 只是词表索引，不是重要性分数。候选概率描述模型在这一轮的相对预测倾向，不等于事实正确率。图中的显示值经过舍入；理解数值时，应结合它所处的计算步骤。</p>
+  </details>
+  <details>
+    <summary>可以在哪里了解模型和相关概念？</summary>
+    <p>本项目使用的真实千问模型有 24 层、896 维表示、14 个查询头和 2 个键值头。线性层与词嵌入按行进行 INT8 量化，归一化参数与偏差保留 FP32；界面数值来自浏览器实际计算。</p>
+    <p>教学文字、练习和小模型由本项目编写。概念参考 Google 机器学习速成课程的<a href="https://developers.google.com/machine-learning/crash-course/neural-networks" target="_blank" rel="noopener">神经网络</a>、<a href="https://developers.google.com/machine-learning/crash-course/neural-networks/backpropagation" target="_blank" rel="noopener">反向传播</a>和<a href="https://developers.google.com/machine-learning/crash-course/classification" target="_blank" rel="noopener">分类与概率</a>章节。真实模型的权重与分词器来自<a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct" target="_blank" rel="noopener">Qwen2.5-0.5B-Instruct</a>；也可阅读<a href="https://arxiv.org/abs/2408.04619" target="_blank" rel="noopener">Transformer Explainer 论文</a>。</p>
+  </details>
+</div>

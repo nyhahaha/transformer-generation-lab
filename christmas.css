@@ -44,3 +44,5 @@ html{overflow:hidden}.tree-sticker{width:70px;height:79px;left:auto;right:-13px;
 /* Keep the model-loading link clear of the gingerbread sticker's overlap. */
 .model-bar #load-model{position:relative;z-index:6}
 @media(min-width:1001px){.model-bar #load-model{margin-right:104px;flex-shrink:0}}
+
+.faq-dialog{max-height:calc(100dvh - 40px);overflow:auto}.faq-dialog .dialog-heading{margin-bottom:8px}.faq-content details{padding:12px 0;border-bottom:1px dashed #dfcfae}.faq-content details:last-child{border-bottom:0}.faq-content summary{cursor:pointer;color:#8e5942;font-size:13px;line-height:1.8}.faq-content p{font-size:12px;line-height:1.95;color:#8d7757;margin:9px 0 0}.faq-content a{text-decoration:underline;text-underline-offset:3px;color:#6d8259}
