@@ -359,6 +359,11 @@ html{overflow:hidden}.tree-sticker{width:70px;height:79px;left:auto;right:-13px;
 
 .faq-dialog{max-height:calc(100dvh - 40px);overflow:auto}.faq-dialog .dialog-heading{margin-bottom:8px}.faq-content details{padding:12px 0;border-bottom:1px dashed #dfcfae}.faq-content details:last-child{border-bottom:0}.faq-content summary{cursor:pointer;color:#8e5942;font-size:13px;line-height:1.8}.faq-content p{font-size:12px;line-height:1.95;color:#8d7757;margin:9px 0 0}.faq-content a{text-decoration:underline;text-underline-offset:3px;color:#6d8259}
 
+.workspace-heading .daily-quote{display:block;position:absolute;right:340px;top:61px;width:236px;max-width:none;margin:0;text-align:right;font-size:11px;line-height:1.7;letter-spacing:.2px;font-style:italic;color:#aa8a5c}
+@media(min-width:1001px) and (max-height:850px){.workspace-heading .daily-quote{top:43px}}
+@media(max-width:1000px){.workspace-heading .daily-quote{position:static;width:auto;max-width:calc(100vw - 140px);margin-top:5px;text-align:left;font-size:10px}}
+@media(max-width:650px){.workspace-heading .daily-quote{font-size:9px;line-height:1.7}}
+
 /* Small practice papers share the Christmas palette in both exploration modes. */
 .question-pagination{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
 .question-pagination .button{min-height:29px;font-size:10px;padding:4px 9px;white-space:normal}
@@ -412,21 +417,21 @@ body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
 
 /* Scroll-linked focus: compensate the growing viewport above the content, not below it. */
 .workspace-scroll{padding-top:var(--reader-panel-lift,0px);overflow-anchor:none}
-.reader-motion-content{min-height:100dvh;display:flex;flex-direction:column}
+.reader-motion-content{min-height:calc(100dvh - var(--reader-nav-height,60px));display:flex;flex-direction:column}
 .reader-motion-content>.view-bar{flex-shrink:0}
 .reader-motion-content>#lesson-panel,.course-shell .reader-motion-content>#lesson-panel{display:flex;flex:1;flex-direction:column}
 .reader-motion-content .stage-card,.course-shell .reader-motion-content .stage-card{display:flex;flex:1;flex-direction:column}
 .reader-motion-content .stage-content,.course-shell .reader-motion-content .stage-content{flex:1 0 auto}
 .workspace-panel,.course-shell .workspace-panel{transform:translateY(calc(-1 * var(--reader-panel-lift,0px)))}
-.top,.workspace-heading,.experiment-toolbar,.model-bar{transform:translateY(calc(-1 * var(--reader-chrome-lift,0px)));opacity:var(--reader-chrome-opacity,1)}
+.workspace-heading,.experiment-toolbar,.model-bar{transform:translateY(calc(-1 * var(--reader-chrome-lift,0px)));opacity:var(--reader-chrome-opacity,1)}
 .workbench>.stage-sidebar,.workbench>.inspector{transform:translateY(calc(-1 * var(--reader-side-lift,0px)))}
-html[data-reader-focused] .top,html[data-reader-focused] .workspace-heading,html[data-reader-focused] .experiment-toolbar,html[data-reader-focused] .model-bar{visibility:hidden;pointer-events:none}
+html[data-reader-focused] .workspace-heading,html[data-reader-focused] .experiment-toolbar,html[data-reader-focused] .model-bar{visibility:hidden;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.top,.workspace-heading,.experiment-toolbar,.model-bar,.workspace-panel,.workbench>.stage-sidebar,.workbench>.inspector{transition:none}}
 </style></head>
 <body><a class="skip" href="#lab">跳到实验区</a>
 <header class="top"><div class="top-inner"><a href="#lab" class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>Transformer<span class="brand-sub">圣诞生成工坊</span></span></a><nav class="experience-nav" aria-label="学习模式"><a class="mode-link" data-mode="course" href="./course.html"><span aria-hidden="true">01</span>初步探索</a><a class="mode-link" data-mode="explore" href="#" aria-current="page"><span aria-hidden="true">02</span>真实大模型沉浸探索</a></nav><div class="top-meta"><span class="holiday-pill">✶ 圣诞皮肤已上线</span><button class="about-button" id="about-open" type="button">FAQ <span aria-hidden="true">↗</span></button></div></div></header>
 <main id="top" class="app-shell">
-<section class="workspace-heading"><div><div class="eyebrow">12 月限定 <span>✧</span> 一份关于语言的礼物</div><h1>拆开一个 <em>Transformer</em><span class="heading-dot"> ✶</span></h1><p>从「你叫什么名字」开始，跟着 token 走完一次生成。</p></div><div class="holiday-art" aria-hidden="true"><span class="christmas-note">Merry little<br><em>tokens!</em></span><img class="sticker snowman-sticker" src="./assets/snowman.svg" alt=""><span class="postmark">DEC<br><b>25</b></span></div></section>
+<section class="workspace-heading"><div><div class="eyebrow">12 月限定 <span>✧</span> 一份关于语言的礼物</div><h1>拆开一个 <em>Transformer</em><span class="heading-dot"> ✶</span></h1><p>从「你叫什么名字」开始，跟着 token 走完一次生成。</p><p class="daily-quote">愿你的好奇心，像圣诞灯一样亮着 ✧</p></div><div class="holiday-art" aria-hidden="true"><span class="christmas-note">Merry little<br><em>tokens!</em></span><img class="sticker snowman-sticker" src="./assets/snowman.svg" alt=""><span class="postmark">DEC<br><b>25</b></span></div></section>
 <div class="experiment-toolbar"><div class="toolbar-garland" aria-hidden="true"><picture class="holly-ribbon-border"><source media="(max-width: 650px)" srcset="./assets/holly-ribbon-border-mobile.svg"><img src="./assets/holly-ribbon-border.svg" alt=""></picture></div><div class="flow-toolbar">
           <div class="flow-input"><span>用户输入</span><strong>你叫什么名字</strong></div>
           <div class="flow-temperature"><div><label for="temperature">温度 T</label><output id="temperature-value" for="temperature">1.0</output></div><input id="temperature" type="range" min="0.2" max="2" step="0.1" value="1"></div>
@@ -488,7 +493,7 @@ html[data-reader-focused] .top,html[data-reader-focused] .workspace-heading,html
             </div>
             <a href="#lab" class="inspect-link" id="sample-link">查看候选概率 <span aria-hidden="true">↗</span></a>
           </section>
-        <section class="tip-card"><span>开始探索</span><p>无需加载权重，即可体验文本分词。加载模型后，继续查看真实计算。</p><div><i></i> 数据在浏览器本地计算</div></section></aside></section><div class="workspace-status"><span>Qwen2.5-0.5B-Instruct <b>·</b> 交互式模型探索</span><span>愿你的好奇心，像圣诞灯一样亮着 ✧</span></div></main>
+        <section class="tip-card"><span>开始探索</span><p>无需加载权重，即可体验文本分词。加载模型后，继续查看真实计算。</p><div><i></i> 数据在浏览器本地计算</div></section></aside></section><div class="workspace-status"></div></main>
 <dialog id="about-dialog" aria-labelledby="about-title" class="faq-dialog"><div class="dialog-heading"><h2 id="about-title">FAQ · 常见问题</h2><button id="about-close" type="button" class="button quiet" aria-label="关闭常见问题">关闭</button></div><div class="faq-content">
   <details>
     <summary>初步探索和真实大模型沉浸探索有什么区别？</summary>
@@ -513,7 +518,7 @@ html[data-reader-focused] .top,html[data-reader-focused] .workspace-heading,html
   <details>
     <summary>怎样查看不同轮次的输入和输出？</summary>
     <p>先生成一个或多个 token，再选择“查看推理轮次”或点击已生成的 token。每轮使用原问题和此前生成的内容来预测下一个 token。初步探索的中间图解回放该轮保存的计算，之后调参不会改写历史；点击节点可展开实际运算。</p>
-    <p>向下滚动中间内容时，顶部区域会逐渐收起，阅读区扩展到整屏高度；滚回内容顶部即可恢复导航与生成设置。系统开启“减少动态效果”时，保留原来的静态阅读布局。</p>
+    <p>向下滚动中间内容时，项目栏下方的标题与输入区会逐渐收起，阅读区扩展到项目栏下沿；最上方的项目栏、模式入口和 FAQ 始终保持固定可用，滚回内容顶部即可恢复标题与生成设置。系统开启“减少动态效果”时，保留原来的静态阅读布局。</p>
   </details>
   <details>
     <summary>概率高、ID 大，是否说明答案更正确或词更重要？</summary>
@@ -526,4 +531,4 @@ html[data-reader-focused] .top,html[data-reader-focused] .workspace-heading,html
   </details>
 </div>
 </dialog>
-<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><h2 id="settings-title">生成与采样</h2><button type="button" class="button quiet" id="settings-close" aria-label="关闭生成设置">✕</button></div><div id="settings-slot"></div></dialog><script type="module" src="./workspace.js?v=bc223aeb70d7"></script><script type="module" src="./app.runtime.js?v=25c5ce92d69c"></script><script type="module" src="./reader-layout.js?v=66290908db41"></script></body></html>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><h2 id="settings-title">生成与采样</h2><button type="button" class="button quiet" id="settings-close" aria-label="关闭生成设置">✕</button></div><div id="settings-slot"></div></dialog><script type="module" src="./workspace.js?v=bc223aeb70d7"></script><script type="module" src="./app.runtime.js?v=25c5ce92d69c"></script><script type="module" src="./reader-layout.js?v=8d84e9da0350"></script></body></html>
