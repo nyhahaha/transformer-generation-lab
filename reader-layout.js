@@ -3,6 +3,7 @@ const panel=document.querySelector('.workspace-panel');
 const scroller=panel.querySelector('.workspace-scroll');
 const root=document.documentElement;
 const projectBar=document.querySelector('.top');
+const readerToggle=document.querySelector('#reader-toggle');
 const chrome=[...document.querySelectorAll('.workspace-heading,.experiment-toolbar,.model-bar')];
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const content=document.createElement('div');
@@ -10,6 +11,7 @@ content.className='reader-motion-content';
 content.append(...scroller.childNodes);scroller.append(content);
 let baseTop=0,navHeight=0,appliedLift=0,progress=0,frame=0,lastTime=0,chromeHidden=false,measured=false;
 let viewportHeight=innerHeight,viewportWidth=innerWidth;
+let readingMode=false;
 const clamp=value=>Math.max(0,Math.min(1,value));
 
 function paint(value){
@@ -36,8 +38,9 @@ function tick(time){
   paint(progress);
   if(progress!==target)frame=requestAnimationFrame(tick);else lastTime=0;
 }
-function update(){if(!frame)frame=requestAnimationFrame(tick)}
+function update(){if(!readingMode&&!frame)frame=requestAnimationFrame(tick)}
 function fitReader(){
+  if(readingMode)return;
   const nextTop=Math.max(0,panel.getBoundingClientRect().top+appliedLift);
   const offset=measured?nextTop-baseTop:0,scroll=scroller.scrollTop;
   const resized=viewportHeight!==innerHeight||viewportWidth!==innerWidth,wasFocused=chromeHidden;
@@ -49,6 +52,41 @@ function fitReader(){
   if(scroll>0&&(resized||Math.abs(offset)>.01))scroller.scrollTop=Math.max(wasFocused?baseTop-navHeight:0,scroll+offset);
   update();
 }
+function setReadingMode(enabled){
+  const offset=Math.max(0,scroller.scrollTop-appliedLift);
+  const viewport=scroller.getBoundingClientRect();
+  const anchor=offset>0?document.elementFromPoint(viewport.left+viewport.width/2,viewport.top+10)
+    ?.closest('p,li,tr,summary,h2,h3,h4,.substep-body,.stage-intro,.stage-footer,.view-bar'):null;
+  const anchorTop=anchor?.getBoundingClientRect().top-viewport.top;
+
+  cancelAnimationFrame(frame);
+  frame=0;
+  lastTime=0;
+  progress=0;
+  readingMode=enabled;
+  root.toggleAttribute('data-reading-mode',enabled);
+  readerToggle.textContent=enabled?'退出专注阅读':'专注阅读';
+  paint(0);
+
+  if(!readingMode){
+    measured=false;
+    if(offset>0&&!reducedMotion.matches)progress=1;
+    fitReader();
+  }
+  scroller.scrollTop=offset+appliedLift;
+  if(anchor&&content.contains(anchor)){
+    const newTop=anchor.getBoundingClientRect().top-scroller.getBoundingClientRect().top;
+    scroller.scrollTop+=newTop-anchorTop;
+  }
+}
+
+readerToggle.addEventListener('click',()=>setReadingMode(!readingMode));
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||!readingMode||event.defaultPrevented||document.querySelector('dialog[open]'))return;
+  event.preventDefault();
+  setReadingMode(false);
+  readerToggle.focus({preventScroll:true});
+});
 scroller.addEventListener('scroll',update,{passive:true});
 reducedMotion.addEventListener('change',update);
 const observer=new ResizeObserver(fitReader);

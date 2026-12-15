@@ -537,9 +537,70 @@ body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
 .workbench>.stage-sidebar,.workbench>.inspector{transform:translateY(calc(-1 * var(--reader-side-lift,0px)))}
 html[data-reader-focused] .workspace-heading,html[data-reader-focused] .experiment-toolbar,html[data-reader-focused] .model-bar{visibility:hidden;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.top,.workspace-heading,.experiment-toolbar,.model-bar,.workspace-panel,.workbench>.stage-sidebar,.workbench>.inspector{transition:none}}
+
+.reader-toggle {
+  min-height: 32px;
+  padding: 4px 9px;
+  border: 1px solid #ccb995;
+  border-radius: 5px 9px;
+  background: #fffaef;
+  color: #654d34;
+  font-family: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.reader-toggle:hover,
+html[data-reading-mode] .reader-toggle {
+  background: #e9ecda;
+  border-color: #9eaa85;
+  color: #314f3e;
+}
+.reader-toggle:focus-visible {
+  outline: 2px solid #4b654e;
+  outline-offset: 2px;
+}
+
+html[data-reading-mode] .app-shell {
+  gap: 0;
+}
+html[data-reading-mode] .app-shell > :is(.workspace-heading,.experiment-toolbar,.model-bar),
+html[data-reading-mode] .workbench > :is(.stage-sidebar,.inspector,.tip-card),
+html[data-reading-mode] .workspace-panel > .paper-tape,
+html[data-reading-mode] #settings-open {
+  display: none;
+}
+html[data-reading-mode] .workbench {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  width: 100%;
+  max-width: 1060px;
+  margin-inline: auto;
+}
+html[data-reading-mode] .workspace-panel {
+  height: 100%;
+  transform: none;
+}
+html[data-reading-mode] .workspace-scroll {
+  padding-top: 0;
+}
+
+@media (max-width: 650px) {
+  .top .brand-sub {
+    display: none;
+  }
+  .top .top-meta {
+    gap: 3px;
+  }
+  .reader-toggle {
+    min-height: 32px;
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+}
 </style></head>
 <body class="course-shell" data-shell="original"><a class="skip" href="#lab">跳到实验区</a>
-<header class="top"><div class="top-inner"><a href="#lab" class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>Transformer<span class="brand-sub">圣诞生成工坊</span></span></a><nav class="experience-nav" aria-label="学习模式"><a class="mode-link" data-mode="course" href="#" aria-current="page"><span aria-hidden="true">01</span>初步探索</a><a class="mode-link" data-mode="explore" href="./transformer.html"><span aria-hidden="true">02</span>真实大模型沉浸探索</a></nav><div class="top-meta"><span class="holiday-pill">✶ 圣诞皮肤已上线</span><button class="about-button" id="about-open" type="button">FAQ <span aria-hidden="true">↗</span></button></div></div></header>
+<header class="top"><div class="top-inner"><a href="#lab" class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>Transformer<span class="brand-sub">圣诞生成工坊</span></span></a><nav class="experience-nav" aria-label="学习模式"><a class="mode-link" data-mode="course" href="#" aria-current="page"><span aria-hidden="true">01</span>初步探索</a><a class="mode-link" data-mode="explore" href="./transformer.html"><span aria-hidden="true">02</span>真实大模型沉浸探索</a></nav><div class="top-meta"><span class="holiday-pill">✶ 圣诞皮肤已上线</span><button class="reader-toggle" id="reader-toggle" type="button" aria-controls="lab">专注阅读</button><button class="about-button" id="about-open" type="button">FAQ <span aria-hidden="true">↗</span></button></div></div></header>
 <main id="top" class="app-shell">
 <section class="workspace-heading"><div><div class="eyebrow">12 月限定 <span>✧</span> 机器学习与神经网络</div><h1>从零看懂 <em>AI</em><span class="heading-dot"> ✶</span></h1><p>从「你叫什么名字」开始，跟着 token 走完一次生成。</p><div class="holiday-sticker-row" aria-hidden="true"><img class="sticker holiday-mini" src="./assets/gift.svg" alt="" width="44" height="56" decoding="async"><img class="sticker holiday-mini" src="./assets/mitten.svg" alt="" width="44" height="56" decoding="async"><img class="sticker holiday-mini" src="./assets/tree.svg" alt="" width="44" height="56" decoding="async"><img class="sticker holiday-mini" src="./assets/candy-cane.svg" alt="" width="44" height="56" decoding="async"><img class="sticker holiday-mini" src="./assets/bauble.svg" alt="" width="44" height="56" decoding="async"><img class="sticker holiday-mini" src="./assets/gingerbread.svg" alt="" width="44" height="56" decoding="async"><img class="sticker holiday-mini" src="./assets/star.svg" alt="" width="44" height="56" decoding="async"><img class="sticker holiday-mini" src="./assets/stocking.svg" alt="" width="44" height="56" decoding="async"><img class="sticker holiday-mini" src="./assets/cocoa.svg" alt="" width="44" height="56" decoding="async"><img class="sticker holiday-mini" src="./assets/bell.svg" alt="" width="44" height="56" decoding="async"><img class="sticker holiday-mini" src="./assets/wreath.svg" alt="" width="44" height="56" decoding="async"><img class="sticker holiday-mini" src="./assets/gift.svg" alt="" width="44" height="56" decoding="async"><img class="sticker holiday-mini" src="./assets/candy-cane.svg" alt="" width="44" height="56" decoding="async"><img class="sticker holiday-mini" src="./assets/tree.svg" alt="" width="44" height="56" decoding="async"></div></div><div class="holiday-art" aria-hidden="true"><span class="christmas-note">Merry little<br><em>tokens!</em></span><img class="sticker snowman-sticker" src="./assets/snowman.svg" alt=""><span class="postmark">DEC<br><b>25</b></span></div></section>
 <div class="experiment-toolbar"><div class="toolbar-garland" aria-hidden="true"><picture class="holly-ribbon-border"><source media="(max-width: 650px)" srcset="./assets/holly-ribbon-border-mobile.svg"><img src="./assets/holly-ribbon-border.svg" alt=""></picture></div><div class="flow-toolbar">
@@ -615,7 +676,7 @@ html[data-reader-focused] .workspace-heading,html[data-reader-focused] .experime
   <details>
     <summary>怎样查看不同轮次的输入和输出？</summary>
     <p>先生成一个或多个 token，再选择“查看推理轮次”或点击已生成的 token。每轮使用原问题和此前生成的内容来预测下一个 token。初步探索的中间图解回放该轮保存的计算，之后调参不会改写历史；点击节点可展开实际运算。</p>
-    <p>向下滚动中间内容时，项目栏下方的标题与输入区会逐渐收起，阅读区扩展到项目栏下沿；最上方的项目栏、模式入口和 FAQ 始终保持固定可用，滚回内容顶部即可恢复标题与生成设置。系统开启“减少动态效果”时，保留原来的静态阅读布局。</p>
+    <p>点击顶部“专注阅读”可收起生成工具和两侧面板，居中阅读当前内容。点击“退出专注阅读”或按 Esc 可恢复工作台。工作台模式中，向下滚动会逐渐收起标题与输入区，滚回顶部即可恢复。开启系统“减少动态效果”后，滚动时保持工作台静态布局，仍可手动开启专注阅读。</p>
   </details>
   <details>
     <summary>概率高、ID 大，是否说明答案更正确或词更重要？</summary>
@@ -638,4 +699,4 @@ html[data-reader-focused] .workspace-heading,html[data-reader-focused] .experime
     </div>
   </form>
 </dialog>
-<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><h2 id="settings-title">生成与采样</h2><button type="button" class="button quiet" id="settings-close" aria-label="关闭生成设置">✕</button></div><div id="settings-slot"></div></dialog><dialog id="network-dialog" aria-labelledby="network-dialog-title"><div class="dialog-heading"><h2 id="network-dialog-title">看清节点、层与连线</h2><button id="network-dialog-close" type="button">关闭</button></div><p class="dialog-tip" id="network-dialog-tip"></p><div id="network-dialog-scene"></div><div id="network-dialog-detail" class="calculation-detail"></div></dialog><script type="module" src="./learning.runtime.js?v=73e76aa84b9b"></script><script type="module" src="./reader-layout.js?v=8d84e9da0350"></script></body></html>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><h2 id="settings-title">生成与采样</h2><button type="button" class="button quiet" id="settings-close" aria-label="关闭生成设置">✕</button></div><div id="settings-slot"></div></dialog><dialog id="network-dialog" aria-labelledby="network-dialog-title"><div class="dialog-heading"><h2 id="network-dialog-title">看清节点、层与连线</h2><button id="network-dialog-close" type="button">关闭</button></div><p class="dialog-tip" id="network-dialog-tip"></p><div id="network-dialog-scene"></div><div id="network-dialog-detail" class="calculation-detail"></div></dialog><script type="module" src="./learning.runtime.js?v=73e76aa84b9b"></script><script type="module" src="./reader-layout.js?v=cfda6f6baccf"></script></body></html>

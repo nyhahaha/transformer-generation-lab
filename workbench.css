@@ -35,3 +35,64 @@ body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
 .workbench>.stage-sidebar,.workbench>.inspector{transform:translateY(calc(-1 * var(--reader-side-lift,0px)))}
 html[data-reader-focused] .workspace-heading,html[data-reader-focused] .experiment-toolbar,html[data-reader-focused] .model-bar{visibility:hidden;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.top,.workspace-heading,.experiment-toolbar,.model-bar,.workspace-panel,.workbench>.stage-sidebar,.workbench>.inspector{transition:none}}
+
+.reader-toggle {
+  min-height: 32px;
+  padding: 4px 9px;
+  border: 1px solid #ccb995;
+  border-radius: 5px 9px;
+  background: #fffaef;
+  color: #654d34;
+  font-family: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.reader-toggle:hover,
+html[data-reading-mode] .reader-toggle {
+  background: #e9ecda;
+  border-color: #9eaa85;
+  color: #314f3e;
+}
+.reader-toggle:focus-visible {
+  outline: 2px solid #4b654e;
+  outline-offset: 2px;
+}
+
+html[data-reading-mode] .app-shell {
+  gap: 0;
+}
+html[data-reading-mode] .app-shell > :is(.workspace-heading,.experiment-toolbar,.model-bar),
+html[data-reading-mode] .workbench > :is(.stage-sidebar,.inspector,.tip-card),
+html[data-reading-mode] .workspace-panel > .paper-tape,
+html[data-reading-mode] #settings-open {
+  display: none;
+}
+html[data-reading-mode] .workbench {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  width: 100%;
+  max-width: 1060px;
+  margin-inline: auto;
+}
+html[data-reading-mode] .workspace-panel {
+  height: 100%;
+  transform: none;
+}
+html[data-reading-mode] .workspace-scroll {
+  padding-top: 0;
+}
+
+@media (max-width: 650px) {
+  .top .brand-sub {
+    display: none;
+  }
+  .top .top-meta {
+    gap: 3px;
+  }
+  .reader-toggle {
+    min-height: 32px;
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+}
