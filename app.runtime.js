@@ -124,6 +124,9 @@ function renderConsole() {
   if (byId('generated').innerHTML !== html) byId('generated').innerHTML = html;
   byId('generate').disabled = byId('run').disabled = state.done || busy || !state.logits;
   byId('reset').disabled = busy || !tokenizer;
+  const restart = byId('restart-console');
+  restart.hidden = state.history.length === 0;
+  restart.disabled = busy || !state.logits;
   byId('round').innerHTML = state.history.map((round, i) => `<option value="${i}">第 ${i + 1} 轮 · ${showToken(round.chosen)}</option>`).join('') + (state.done ? '' : `<option value="${state.history.length}">第 ${state.history.length + 1} 轮 · 待生成</option>`);
   byId('round').value = state.round;
   const { temperature, method, k, p, seed } = state.config;
@@ -419,6 +422,7 @@ async function showLessonStep(step) {
     if (!state.logits) return;
     busy = true;
     renderNav();
+    renderConsole();
     try { await emitToken(); }
     catch (error) { modelError(error); busy = false; render(); return; }
     finally { busy = false; }
@@ -677,9 +681,10 @@ async function loadModel() {
   }
 }
 
-async function resetModel() {
+async function resetModel(config = initialConfig()) {
   if (busy) return;
-  state = startState();
+  state = { ...startState(), config };
+  document.querySelector('.workspace-scroll').scrollTop = 0;
   if (!norms) {
     render();
     return;
@@ -720,10 +725,11 @@ async function generate(all) {
 
 byId('previous').addEventListener('click', () => navigate(-1));
 byId('next').addEventListener('click', () => navigate(1));
-byId('reset').addEventListener('click', resetModel);
+byId('reset').addEventListener('click', () => resetModel());
 byId('load-model').addEventListener('click', loadModel);
 byId('generate').addEventListener('click', () => generate(false));
 byId('run').addEventListener('click', () => generate(true));
+byId('restart-console').addEventListener('click', () => resetModel(state.config));
 byId('round').addEventListener('change', event => selectRound(+event.target.value));
 byId('method').addEventListener('change', event => applySetting('method', event.target.value));
 byId('temperature').addEventListener('input', event => applySetting('temperature', +event.target.value));
