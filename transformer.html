@@ -428,6 +428,29 @@ body,body.course-shell{height:100dvh;min-height:0;overflow:hidden}
 .workspace-scroll{padding-top:var(--reader-panel-lift,0px);overflow-anchor:none}
 .reader-motion-content{min-height:calc(100dvh - var(--reader-nav-height,60px));display:flex;flex-direction:column}
 .reader-motion-content>.view-bar{flex-shrink:0}
+.paper-tape{pointer-events:none}
+#reset {
+  min-height: 32px;
+  cursor: pointer;
+}
+#reset .reset-icon {
+  display: inline;
+  margin: 0;
+  font-size: 14px;
+}
+#reset-status:not(:empty) {
+  position: absolute;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-end: 10px;
+  z-index: 6;
+  padding: 4px 8px;
+  border: 1px solid #dac597;
+  border-radius: 6px;
+  background: #fffaef;
+  color: #654d34;
+  font-size: 11px;
+  pointer-events: none;
+}
 .reader-motion-content>#lesson-panel,.course-shell .reader-motion-content>#lesson-panel{display:flex;flex:1;flex-direction:column}
 .reader-motion-content .stage-card,.course-shell .reader-motion-content .stage-card{display:flex;flex:1;flex-direction:column}
 .reader-motion-content .stage-content,.course-shell .reader-motion-content .stage-content{flex:1 0 auto}
@@ -521,7 +544,7 @@ html[data-reading-mode] .workspace-scroll {
           <div class="sidebar-label">真实千问 · 沉浸探索</div><div class="side-heading"><strong>推理流程</strong><span id="step-count">01 / 12</span></div>
           <nav id="stage-nav" aria-label="推理步骤"></nav><img class="sticker tree-sticker" src="./assets/tree.svg" alt="" aria-hidden="true"><div class="sidebar-foot"><span class="orbit-mark">✳</span><p>一个问题，<br>看见生成的每一步。</p><small>24 层 · 14 个查询头 · 896 维</small></div>
         </aside>
-<section class="workspace-panel"><span class="paper-tape" aria-hidden="true"></span><div class="workspace-scroll" tabindex="0" role="region" aria-label="中间学习内容，可上下滚动"><div class="view-bar"><div class="view-tabs" role="tablist" aria-label="展示方式"><button type="button" id="lesson-tab" role="tab" aria-selected="true" aria-controls="lesson-panel" tabindex="0">逐步探索</button><button type="button" id="overview-tab" role="tab" aria-selected="false" aria-controls="overview-panel" tabindex="-1">全局推理图</button></div><span id="prompt-count" class="token-count">Qwen BPE</span><button type="button" id="settings-open" class="settings-open">生成设置</button><button type="button" id="reset" class="reset-button">↺ <span>重置</span></button></div>
+<section class="workspace-panel"><span class="paper-tape" aria-hidden="true"></span><div class="workspace-scroll" tabindex="0" role="region" aria-label="中间学习内容，可上下滚动"><div class="view-bar"><div class="view-tabs" role="tablist" aria-label="展示方式"><button type="button" id="lesson-tab" role="tab" aria-selected="true" aria-controls="lesson-panel" tabindex="0">逐步探索</button><button type="button" id="overview-tab" role="tab" aria-selected="false" aria-controls="overview-panel" tabindex="-1">全局推理图</button></div><span id="prompt-count" class="token-count">Qwen BPE</span><button type="button" id="settings-open" class="settings-open">生成设置</button><button type="button" id="reset" class="reset-button" aria-label="重置"><span class="reset-icon" aria-hidden="true">↺</span><span>重置</span></button><span id="reset-status" role="status"></span></div>
 <div id="lesson-panel" role="tabpanel" aria-labelledby="lesson-tab">        <article class="stage-card" aria-labelledby="stage-title">
           <div class="stage-intro" id="stage-intro"></div>
           <div id="stage-input-context"></div>
@@ -603,4 +626,4 @@ html[data-reading-mode] .workspace-scroll {
   </details>
 </div>
 </dialog>
-<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><h2 id="settings-title">生成与采样</h2><button type="button" class="button quiet" id="settings-close" aria-label="关闭生成设置">✕</button></div><div id="settings-slot"></div></dialog><script type="module" src="./workspace.js?v=bc223aeb70d7"></script><script type="module" src="./app.runtime.js?v=e99440ce852a"></script><script type="module" src="./reader-layout.js?v=cfda6f6baccf"></script></body></html>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><h2 id="settings-title">生成与采样</h2><button type="button" class="button quiet" id="settings-close" aria-label="关闭生成设置">✕</button></div><div id="settings-slot"></div></dialog><script type="module" src="./workspace.js?v=bc223aeb70d7"></script><script type="module" src="./app.runtime.js?v=4dbc38965c04"></script><script type="module" src="./reader-layout.js?v=cfda6f6baccf"></script></body></html>

@@ -22,6 +22,8 @@ let workerRequest = 0;
 let workerPending;
 let norms;
 let busy = false;
+let workbenchReset = 'idle';
+let resetStatusTimer;
 const initialConfig = () => ({ temperature: 0.7, method: 'top-p', k: 20, p: 0.8, seed: 42 });
 const startState = () => ({ stage: 0, layer: 0, head: 0, row: questionLesson?.tokens[0].position ?? 0, lessonStep: 0, lessonToken: 0, round: 0, tabs: {}, pages: {}, history: [], ids: [...promptIds], config: initialConfig(), done: false, activations: [], logits: null });
 let state = startState();
@@ -123,7 +125,6 @@ function renderConsole() {
   const html = state.history.length ? state.history.map((round, i) => `<button type="button" data-round="${i}" class="generated-token ${round.chosen === EOS || round.chosen === END_OF_TEXT ? 'eos' : ''} ${i === state.round ? 'is-selected' : ''}" aria-pressed="${i === state.round}" aria-label="第 ${i + 1} 轮，${showToken(round.chosen)}">${showToken(round.chosen)}</button>`).join('') : '<span class="placeholder"><span class="waiting-doodle" aria-hidden="true">✧</span>下一份回答，还在礼物盒里</span>';
   if (byId('generated').innerHTML !== html) byId('generated').innerHTML = html;
   byId('generate').disabled = byId('run').disabled = state.done || busy || !state.logits;
-  byId('reset').disabled = busy || !tokenizer;
   const restart = byId('restart-console');
   restart.hidden = state.history.length === 0;
   restart.disabled = busy || !state.logits;
@@ -424,8 +425,12 @@ async function showLessonStep(step) {
     renderNav();
     renderConsole();
     try { await emitToken(); }
-    catch (error) { modelError(error); busy = false; render(); return; }
-    finally { busy = false; }
+    catch (error) {
+      modelError(error);
+      if (!finishModelOperation()) render();
+      return;
+    }
+    if (finishModelOperation()) return;
     renderConsole();
     renderOverview();
   }
@@ -675,30 +680,61 @@ async function loadModel() {
   } catch (error) {
     modelError(error);
   } finally {
-    busy = false;
     byId('load-model').disabled = false;
-    render();
+    if (!finishModelOperation()) render();
   }
 }
 
-async function resetModel(config = initialConfig()) {
-  if (busy) return;
-  state = { ...startState(), config };
-  document.querySelector('.workspace-scroll').scrollTop = 0;
-  if (!norms) {
-    render();
+function showResetStatus(message, temporary = false) {
+  const feedback = byId('reset-status');
+  clearTimeout(resetStatusTimer);
+  feedback.textContent = message;
+  if (temporary) resetStatusTimer = setTimeout(() => { feedback.textContent = ''; }, 3500);
+}
+
+function requestWorkbenchReset() {
+  if (workbenchReset !== 'idle') return;
+  if (busy) {
+    workbenchReset = 'pending';
+    showResetStatus('当前计算完成后重置…');
     return;
   }
-  busy = true;
-  status('正在恢复初始输入…', 0);
-  render();
+  resetModel({ workbench: true });
+}
+
+function finishModelOperation() {
+  busy = false;
+  if (workbenchReset !== 'pending') return false;
+  resetModel({ workbench: true });
+  return true;
+}
+
+async function resetModel({ workbench = false } = {}) {
+  if (busy) return;
+  const config = state.config;
+  state = startState();
+  if (workbench) {
+    workbenchReset = 'running';
+    document.dispatchEvent(new Event('lab:show-lesson'));
+  } else {
+    state.config = config;
+    document.querySelector('.workspace-scroll').scrollTop = 0;
+  }
   try {
-    await prefill();
+    if (norms) {
+      busy = true;
+      status('正在恢复初始输入…', 0);
+      if (workbench) showResetStatus('正在重置…');
+      render();
+      await prefill();
+    }
+    if (workbench) showResetStatus('已重置', true);
   } catch (error) {
     modelError(error);
+    if (workbench) showResetStatus('已重置，可重新加载模型', true);
   } finally {
-    busy = false;
-    render();
+    if (workbench) workbenchReset = 'idle';
+    if (!finishModelOperation()) render();
   }
 }
 
@@ -711,25 +747,25 @@ async function generate(all) {
     do {
       await emitToken();
       renderConsole();
-    } while (all && !state.done);
+    } while (all && !state.done && workbenchReset !== 'pending');
+    if (workbenchReset === 'pending') return;
     state.stage = all ? 11 : 10;
     state.lessonStep = 0;
     status(state.done ? '回答已结束，可逐轮回放。' : '权重已加载，下一轮可以继续生成。');
   } catch (error) {
     modelError(error);
   } finally {
-    busy = false;
-    render();
+    if (!finishModelOperation()) render();
   }
 }
 
 byId('previous').addEventListener('click', () => navigate(-1));
 byId('next').addEventListener('click', () => navigate(1));
-byId('reset').addEventListener('click', () => resetModel());
+byId('reset').addEventListener('click', requestWorkbenchReset);
 byId('load-model').addEventListener('click', loadModel);
 byId('generate').addEventListener('click', () => generate(false));
 byId('run').addEventListener('click', () => generate(true));
-byId('restart-console').addEventListener('click', () => resetModel(state.config));
+byId('restart-console').addEventListener('click', () => resetModel());
 byId('round').addEventListener('change', event => selectRound(+event.target.value));
 byId('method').addEventListener('change', event => applySetting('method', event.target.value));
 byId('temperature').addEventListener('input', event => applySetting('temperature', +event.target.value));
