@@ -14,33 +14,58 @@ let trainingSteps=0, learningRate=1.5, lossHistory=[{step:0,loss:gradients(train
 let view='experiment', explainMode='meaning';
 let samplingMethod='greedy',samplingK=3,samplingP=.8,samplingSeed=42,inspectRound=-1,globalView=false;
 let stopReason=null;
-let quizIndex=0,quizSolved={};
+const progressKey='ai-learning-v1';
+let quizIndex=0,quizSolved={},freeBrowse=false;
 const quizQuestions=()=>[LESSONS[lesson],...INTRO_EXTRA[lesson]];
 const quizDone=()=>quizSolved[lesson]||[];
 function clearCelebration(){const box=$('quiz-celebration');box.hidden=true;box.replaceChildren()}
 function celebrateAnswer(){celebrate($('quiz-celebration'))}
-try{
-  const saved=JSON.parse(localStorage.getItem('ai-learning-v1')||'null');
-  if(saved?.passed) passed=new Set(saved.passed.filter(i=>Number.isInteger(i)&&i>=0&&i<LESSONS.length));
+function updateUnlocks(){
+  unlocked=0;
+  while(passed.has(unlocked)&&unlocked<LESSONS.length-1)unlocked++;
+}
+function restoreProgress(saved){
+  passed=new Set((Array.isArray(saved?.passed)?saved.passed:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<LESSONS.length));
+  freeBrowse=saved?.freeBrowse===true;
+  quizSolved={};
   for(const [key,items] of Object.entries(saved?.quizSolved||Object.fromEntries([...passed].map(i=>[i,[0]])))){
     if(+key>=0&&+key<LESSONS.length&&Array.isArray(items))quizSolved[key]=[...new Set(items.filter(i=>Number.isInteger(i)&&i>=0&&i<3))];
   }
-  while(passed.has(unlocked)&&unlocked<LESSONS.length-1)unlocked++;
-}catch{$('save-status').textContent='当前浏览器无法保存进度，本次仍可正常学习'}
-function persist(){try{localStorage.setItem('ai-learning-v1',JSON.stringify({passed:[...passed],quizSolved}))}catch{$('save-status').textContent='本次进度仅在当前页面保留'}}
+  updateUnlocks();
+}
+try{restoreProgress(JSON.parse(localStorage.getItem(progressKey)||'null'))}
+catch{$('save-status').textContent='当前浏览器无法保存进度，本次仍可正常学习'}
+function persist(message=''){
+  try{
+    localStorage.setItem(progressKey,JSON.stringify({passed:[...passed],quizSolved,freeBrowse}));
+    $('save-status').textContent=message;
+  }catch{$('save-status').textContent=message?message+' · 此次更改仅在当前页面保留':'本次进度仅在当前页面保留'}
+}
+const canVisitLesson=i=>Number.isInteger(i)&&i>=0&&i<LESSONS.length&&(freeBrowse||i<=unlocked);
+const canAdvance=()=>canVisitLesson(lesson+1)&&(freeBrowse||passed.has(lesson));
 function roundRecord(){return inspectRound>=0?history[inspectRound]:null}
 function activeModel(){return roundRecord()?.model||(lesson===7?trainingModel:model)}
 function shownPrefix(){return lesson===6&&inspectRound>=0?(history[inspectRound]?.prefixBefore||[]):prefix}
 function trace(){if(roundRecord())return roundRecord().trace;const f=forward(activeModel(),lesson===6?shownPrefix():[],temperature,lesson===4?useActivation:true);f.chosen=selectToken(f.probs,{method:samplingMethod,k:samplingK,p:samplingP,seed:samplingSeed,round:lesson===6?shownPrefix().length:0});return f}
 function chips(tokens, className=''){return tokens.map(t=>`<span class="text-token ${className}">${esc(t)}</span>`).join('')}
 function renderNav(){
-  $('lesson-nav').innerHTML=LESSONS.map((l,i)=>`${originalShell?({0:'<div class="stage-group">从零开始</div>',1:'<div class="stage-group">文字进入计算</div>',3:'<div class="stage-group">神经网络</div>',5:'<div class="stage-group">输出、学习与理解</div>'}[i]||''):''}<button type="button" class="${originalShell?'stage-nav-button':''}" data-lesson="${i}" ${i>unlocked?'disabled':''} ${i===lesson?'aria-current="step"':''}><span class="nav-number">${passed.has(i)?'✓':String(i+1).padStart(2,'0')}</span><span>${l.short}</span>${i>unlocked?'<span class="lock-label">未解锁</span>':''}</button>`).join('');
+  $('lesson-nav').innerHTML=LESSONS.map((l,i)=>`${originalShell?({0:'<div class="stage-group">从零开始</div>',1:'<div class="stage-group">文字进入计算</div>',3:'<div class="stage-group">神经网络</div>',5:'<div class="stage-group">输出、学习与理解</div>'}[i]||''):''}<button type="button" class="${originalShell?'stage-nav-button':''}" data-lesson="${i}" ${canVisitLesson(i)?'':'disabled'} ${i===lesson?'aria-current="step"':''}><span class="nav-number">${passed.has(i)?'✓':String(i+1).padStart(2,'0')}</span><span>${l.short}</span>${canVisitLesson(i)?'':'<span class="lock-label">未解锁</span>'}</button>`).join('');
   $('course-progress-text').textContent=originalShell?`${String(lesson+1).padStart(2,'0')} / ${LESSONS.length}`:`已理解 ${passed.size} / ${LESSONS.length} 关`;
   $('course-progress').value=passed.size;
   $('previous-lesson').disabled=lesson===0;
-  $('next-lesson').disabled=!passed.has(lesson)||lesson===LESSONS.length-1;
-  $('next-lesson').textContent=lesson===LESSONS.length-1?(passed.has(lesson)?'课程已完成':'完成本关练习'):(originalShell?'下一步':'下一关');
-  $('next-cue').textContent=originalShell?(passed.has(lesson)?(LESSONS[lesson+1]?.short||'已完成输入到输出的全程'):'完成本关 3 道小题，再继续探索'):(passed.has(lesson)?(lesson===9?'你已能复述从输入到输出的完整路径':'已通过，可以继续，也可以留在这一关探索'):'答对小问题，就可以进入下一关');
+  $('free-browse').checked=freeBrowse;
+  const next=LESSONS[lesson+1];
+  $('next-lesson').disabled=!canAdvance();
+  $('next-lesson').textContent=next?(originalShell?'下一步':'下一关'):
+    passed.has(lesson)?'课程已完成':freeBrowse?'最后一关':'完成本关练习';
+  if(canAdvance())$('next-cue').textContent=next.short;
+  else if(!next&&freeBrowse)$('next-cue').textContent='可回看任意一关或继续答题';
+  else $('next-cue').textContent=passed.has(lesson)?'已完成输入到输出的全程':'完成本关 3 道小题，或开启自由浏览';
+  if(originalShell){
+    const canViewProbabilities=canVisitLesson(5);
+    $('sample-link').textContent=canViewProbabilities?'查看候选概率 ↗':'第 6 关解锁候选概率';
+    $('sample-link').setAttribute('aria-disabled',String(!canViewProbabilities));
+  }
   const nav=$('lesson-nav'),active=nav.querySelector('[aria-current]');
   if(nav.scrollWidth>nav.clientWidth&&active)nav.scrollLeft=Math.max(0,active.offsetLeft-nav.clientWidth/2+active.clientWidth/2);
 }
@@ -170,7 +195,7 @@ function renderDetail(f){
   $('calculation-detail').innerHTML=`<h3>${esc(title)}</h3><p class="math-line">${esc(formula)}</p><p>${esc(meaning)}</p>${breakdown}`;
 }
 function go(i){
-  if(i<0||i>unlocked||i>=LESSONS.length)return;
+  if(!canVisitLesson(i))return;
   quizIndex=0;
   lesson=i;selected={kind:'hidden',i:0};phase=0;overview=0;useActivation=true;temperature=1;showScores=false;view='experiment';explainMode='meaning';inspectRound=-1;
   if(originalShell)showOriginalView(false);
@@ -203,7 +228,7 @@ document.addEventListener('click',event=>{
   if(el.dataset.lesson!==undefined){go(+el.dataset.lesson);return}
   if(el.dataset.answer!==undefined){
     const answer=+el.dataset.answer,l=quizQuestions()[quizIndex];
-    if(answer===l.answer){quizSolved[lesson]=[...new Set([...quizDone(),quizIndex])];if(quizDone().length===quizQuestions().length){passed.add(lesson);unlocked=Math.max(unlocked,Math.min(LESSONS.length-1,lesson+1))}persist();renderQuiz();renderNav();celebrateAnswer()}
+    if(answer===l.answer){quizSolved[lesson]=[...new Set([...quizDone(),quizIndex])];if(quizDone().length===quizQuestions().length){passed.add(lesson);updateUnlocks()}persist();renderQuiz();renderNav();celebrateAnswer()}
     else{clearCelebration();$('quiz-feedback').textContent=`再看一眼。${l.reason}`;$('quiz-feedback').className='retry';el.classList.add('incorrect');el.setAttribute('aria-pressed','true')}
     return;
   }
@@ -238,7 +263,35 @@ document.addEventListener('input',event=>{
   if(event.target.id==='lesson-temperature'){temperature=+event.target.value;$('lesson-temperature-value').textContent=n(temperature,1);renderScene()}
   if(event.target.id==='learning-rate'){learningRate=+event.target.value;$('learning-rate-value').textContent=n(learningRate,1)}
 });
-$('previous-lesson').addEventListener('click',()=>go(lesson-1));$('next-lesson').addEventListener('click',()=>{if(passed.has(lesson))go(lesson+1)});
+$('previous-lesson').addEventListener('click',()=>go(lesson-1));
+$('next-lesson').addEventListener('click',()=>{if(canAdvance())go(lesson+1)});
+$('free-browse').addEventListener('change',event=>{
+  freeBrowse=event.target.checked;
+  persist();
+  if(canVisitLesson(lesson))renderNav();
+  else go(unlocked);
+});
+$('reset-quiz').addEventListener('click',()=>$('reset-quiz-dialog').showModal());
+$('reset-quiz-form').addEventListener('submit',event=>{
+  if(event.submitter?.value!=='reset')return;
+  passed.clear();
+  quizSolved={};
+  quizIndex=0;
+  updateUnlocks();
+  persist('入门课程的答题记录已重置');
+  if(canVisitLesson(lesson)){
+    renderNav();
+    renderQuiz();
+  }else go(unlocked);
+});
+window.addEventListener('storage',event=>{
+  if(event.storageArea!==localStorage||(event.key!==progressKey&&event.key!==null))return;
+  try{restoreProgress(JSON.parse(event.newValue||'null'))}catch{return}
+  if(canVisitLesson(lesson)){
+    renderNav();
+    renderQuiz();
+  }else go(unlocked);
+});
 for(const [id,delta] of [['previous-question',-1],['next-question',1]])$(id).addEventListener('click',()=>{quizIndex=Math.max(0,Math.min(quizQuestions().length-1,quizIndex+delta));renderQuiz();$('quiz-view').scrollIntoView({block:'nearest',behavior:'instant'})});
 $('reset-view').addEventListener('click',()=>{model=structuredClone(baseline);prefix=[];history=[];stopped=false;stopReason=null;inspectRound=-1;useActivation=true;temperature=1;samplingMethod='greedy';selected={kind:'hidden',i:0};if(lesson===7){trainingModel=createModel();trainingSteps=0;lossHistory=[{step:0,loss:gradients(trainingModel).loss}];lastUpdate=null}renderControls();renderScene();$('action-cue').textContent=LESSONS[lesson].action});
 for(const v of ['experiment','explain']){
@@ -298,7 +351,6 @@ function renderOriginalShell(){
   }else if(latest){
     detail.innerHTML=`<span>${stopped?'生成已结束':'下一轮输入'}</span><p>${esc(PROMPT+prefix.join(''))}</p><span>${stopped?(stopReason==='eos'?'已生成结束标记，共 '+history.length+' 轮。':'已达到 12 个 token 的教学生成上限。'):'已有 '+history.length+' 轮记录，可在上方逐轮查看。'}</span>`;
   }
-  $('sample-link').textContent=unlocked>=5?'查看候选概率 ↗':'第 6 关解锁候选概率';$('sample-link').setAttribute('aria-disabled',String(unlocked<5));
   if(lesson===5)$('see-copy').textContent=LESSONS[5].see.replace('本课用贪心策略，选择最大的一个。',samplingMethod==='greedy'?'本课默认贪心策略，选择最大的一个。':`顶部现已切换到 ${samplingMethod}：先保留候选范围，再根据保留项的相对概率采样。`);
   const currentPhase=phase;phase=3;$('course-network-overview').innerHTML=network(trace());phase=currentPhase;
   $('overview-calculation-detail').innerHTML=$('calculation-detail').innerHTML;
@@ -317,7 +369,7 @@ function setupOriginalShell(){
   $('method').addEventListener('change',e=>{samplingMethod=e.target.value;renderScene()});
   $('threshold').addEventListener('input',e=>{if(samplingMethod==='top-k')samplingK=+e.target.value;else samplingP=+e.target.value;renderScene()});
   $('seed').addEventListener('change',e=>{samplingSeed=Math.max(0,Math.min(4294967295,Math.trunc(+e.target.value||0)));renderScene()});
-  $('sample-link').addEventListener('click',e=>{e.preventDefault();if(unlocked>=5)go(5)});
+  $('sample-link').addEventListener('click',e=>{e.preventDefault();go(5)});
   const replay=i=>{if(i!==-1&&(!Number.isInteger(i)||!history[i]))return;inspectRound=i;selected={kind:'hidden',i:0};if(i>=0)showOriginalView(false);renderControls();renderScene();document.querySelector('.workspace-scroll').scrollTop=0};
   $('round').addEventListener('change',e=>replay(+e.target.value));
   $('generated').addEventListener('click',e=>{const b=e.target.closest('[data-replay]');if(b)replay(+b.dataset.replay)});

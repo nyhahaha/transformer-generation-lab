@@ -44,3 +44,55 @@ html.course-page{height:auto;min-height:100%;overflow-x:clip;overflow-y:auto;scr
 .course-shell .round-output small{display:block;font-size:11px;line-height:1.8}.course-shell .round-output strong{display:inline-block;font-size:24px;font-weight:500;margin:6px 14px 4px 0}.course-shell .round-output>span{font-size:11px}.course-shell .round-output p{font-size:11px;line-height:1.9;margin:5px 0 0}.course-shell .round-scene .vector-ribbon{margin-bottom:12px}.course-shell .round-scene>.network-diagram{height:260px}
 
 @media(max-width:650px){.course-shell .app-shell{min-height:calc(100dvh - 94px)}}
+
+.course-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0 6px 7px;
+  color: #fff2cc;
+  font-size: 11px;
+}
+.course-actions label,
+.course-actions button {
+  min-height: 28px;
+  cursor: pointer;
+}
+.course-actions label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.course-actions input {
+  margin: 0;
+  accent-color: #f5e7bf;
+}
+.course-actions button {
+  padding: 3px 6px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid #a9bb9680;
+  border-radius: 5px 9px;
+}
+.course-actions button:hover {
+  background: #ffffff17;
+}
+.course-actions :focus-visible {
+  outline: 2px solid #fff2cc;
+  outline-offset: 2px;
+}
+#reset-quiz-dialog {
+  width: min(420px, calc(100% - 32px));
+}
+#reset-quiz-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+#reset-quiz-dialog p {
+  margin: 0 0 18px;
+  line-height: 1.65;
+}
+#reset-quiz-dialog .step-actions {
+  justify-content: flex-end;
+}
